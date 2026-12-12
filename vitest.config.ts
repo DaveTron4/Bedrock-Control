@@ -5,11 +5,16 @@ import { defineConfig } from 'vitest/config';
 // Resolve workspace packages (@craftctl/*) to their TypeScript source so tests
 // never depend on a prior build.
 const packagesDir = fileURLToPath(new URL('./packages', import.meta.url));
-const alias = Object.fromEntries(
-  readdirSync(packagesDir)
+const alias = [
+  // Subpath exports, e.g. @craftctl/db/testing → packages/db/src/testing.ts
+  { find: /^@craftctl\/([^/]+)\/(.+)$/, replacement: `${packagesDir}/$1/src/$2.ts` },
+  ...readdirSync(packagesDir)
     .filter((name) => existsSync(`${packagesDir}/${name}/src/index.ts`))
-    .map((name) => [`@craftctl/${name}`, `${packagesDir}/${name}/src/index.ts`]),
-);
+    .map((name) => ({
+      find: new RegExp(`^@craftctl/${name}$`),
+      replacement: `${packagesDir}/${name}/src/index.ts`,
+    })),
+];
 
 export default defineConfig({
   resolve: { alias },

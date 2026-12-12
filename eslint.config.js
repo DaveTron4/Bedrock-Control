@@ -13,7 +13,7 @@ export default tseslint.config(
     languageOptions: { globals: globals.node },
   },
   {
-    files: ['apps/**/*.ts', 'packages/**/*.ts'],
+    files: ['apps/*/src/**/*.ts', 'packages/*/src/**/*.ts'],
     extends: [...tseslint.configs.strictTypeChecked],
     languageOptions: {
       parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
@@ -24,8 +24,8 @@ export default tseslint.config(
     },
   },
   {
-    // Root-level config files are not part of any package tsconfig
-    files: ['*.ts'],
+    // Config files outside src/ are not part of any package tsconfig
+    files: ['*.ts', 'apps/*/*.ts', 'packages/*/*.ts'],
     extends: [...tseslint.configs.recommended],
   },
 );
