@@ -4,7 +4,7 @@ set -euo pipefail
 # Configuration
 REPO_DIR="$HOME/Bedrock-Control"
 GIT_REPO="https://github.com/DaveTron4/Bedrock-Control.git"
-S3_BUCKET="bedrock-control-s3-bucket"
+S3_BUCKET="${S3_BUCKET:-bedrock-control-s3-bucket}"
 WORLD_KEY="world.tar.gz"
 DATA_DIR="/opt/minecraft"
 MC_IMAGE="local-forge:latest"
@@ -61,14 +61,22 @@ echo "[*] Starting Minecraft Docker container..."
 if docker ps -a --format '{{.Names}}' | grep -q '^mc-server$'; then
   echo "[*] Found existing mc-server container, stopping and removing..."
   docker stop mc-server 2>/dev/null || true
+  # Older containers kept player lists inside the container layer only.
+  # Copy them out before removal so whitelist/op/ban changes are not lost.
+  for f in server.properties ops.json whitelist.json banned-players.json banned-ips.json usercache.json; do
+    docker cp "mc-server:/data/$f" "$DATA_DIR/$f" 2>/dev/null || true
+  done
   docker rm mc-server 2>/dev/null || true
 fi
 
+# Mount the whole data dir so every file the server writes (world, logs,
+# whitelist/ops/bans, server.properties) lives on the host and is captured
+# by backup_and_upload.sh.
+chmod +x "$DATA_DIR/run.sh" 2>/dev/null || true
 docker run -d --name mc-server \
   -p 25565:25565 \
   -p 25575:25575 \
-  -v $DATA_DIR/world:/data/world \
-  -v $DATA_DIR/logs:/data/logs \
+  -v $DATA_DIR:/data \
   --restart unless-stopped \
   -e JVM_XMX="6G" \
   -e JVM_XMS="1G" \

@@ -14,7 +14,8 @@ const INSTANCE_ID = process.env.EC2_INSTANCE_ID!;
 const REGION = process.env.REGION || 'us-east-1';
 const RCON_HOST = process.env.RCON_HOST; // optional — falls back to public IP
 const RCON_PORT = parseInt(process.env.RCON_PORT || '25575', 10);
-const RCON_PASSWORD = process.env.RCON_PASSWORD!;
+const RCON_PASSWORD = process.env.RCON_PASSWORD || '';
+const BOT_NOTIFY_SECRET = process.env.BOT_NOTIFY_SECRET || '';
 
 const ec2 = new EC2Client({ region: REGION });
 
@@ -22,6 +23,7 @@ interface InstanceInfo {
   state: string;
   publicIp?: string;
   idleSince?: string;
+  launchTimeMs?: number;
 }
 
 async function getInstanceInfo(): Promise<InstanceInfo> {
@@ -31,6 +33,7 @@ async function getInstanceInfo(): Promise<InstanceInfo> {
     state: instance?.State?.Name ?? 'unknown',
     publicIp: instance?.PublicIpAddress,
     idleSince: instance?.Tags?.find((t) => t.Key === IDLE_TAG_KEY)?.Value,
+    launchTimeMs: instance?.LaunchTime ? new Date(instance.LaunchTime).getTime() : undefined,
   };
 }
 
@@ -48,13 +51,18 @@ async function clearIdleTag(): Promise<void> {
   }));
 }
 
-async function getPlayerCount(host: string): Promise<number> {
+/** Returns the online player count, or null if the response can't be parsed. */
+async function getPlayerCount(host: string): Promise<number | null> {
   const rcon = new Rcon({ host, port: RCON_PORT, password: RCON_PASSWORD, timeout: 5000 });
   await rcon.connect();
   try {
     const response = await rcon.send('list');
     const match = response.match(/There are (\d+) of a max/i);
-    return match ? parseInt(match[1], 10) : 0;
+    if (!match) {
+      console.warn('Unrecognized /list response:', response);
+      return null;
+    }
+    return parseInt(match[1], 10);
   } finally {
     await rcon.end();
   }
@@ -63,7 +71,11 @@ async function getPlayerCount(host: string): Promise<number> {
 export async function handler(): Promise<void> {
   console.log('Janitor running — checking server idle state');
 
-  const { state, publicIp, idleSince } = await getInstanceInfo();
+  if (!INSTANCE_ID || !RCON_PASSWORD) {
+    throw new Error('EC2_INSTANCE_ID and RCON_PASSWORD must be set');
+  }
+
+  const { state, publicIp, idleSince, launchTimeMs } = await getInstanceInfo();
 
   if (state !== 'running') {
     console.log(`Instance is ${state} — nothing to do`);
@@ -76,13 +88,19 @@ export async function handler(): Promise<void> {
     return;
   }
 
-  let playerCount: number;
+  let playerCount: number | null;
   try {
     playerCount = await getPlayerCount(host);
     console.log(`Players online: ${playerCount}`);
   } catch (err) {
     // Server may still be booting — don't penalize it
     console.warn('RCON unreachable (server may be starting):', (err as Error).message);
+    return;
+  }
+
+  if (playerCount === null) {
+    // Don't guess "0 players" from output we can't read — that could stop a live session
+    console.warn('Could not parse player count — skipping this check');
     return;
   }
 
@@ -98,7 +116,11 @@ export async function handler(): Promise<void> {
     return;
   }
 
-  if (!idleSince) {
+  // A tag older than the current boot is left over from a previous session
+  // (e.g. the server was stopped manually via /stop). Restart the timer.
+  const staleTag = idleSince && launchTimeMs && parseInt(idleSince, 10) < launchTimeMs;
+
+  if (!idleSince || staleTag) {
     await setIdleTag(now);
     console.log('No players — idle timer started');
     return;
@@ -121,7 +143,7 @@ export async function handler(): Promise<void> {
     try {
       await fetch(botNotifyUrl, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'X-Notify-Secret': BOT_NOTIFY_SECRET },
         body: JSON.stringify({
           title: '🛑 Server Auto-Stopped',
           description: `No players for **${idleMinutes} minutes** — auto-stopped to save costs.`,

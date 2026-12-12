@@ -110,7 +110,13 @@ Set this environment variable in AWS Lambda:
 
 ```env
 BOT_NOTIFY_URL=http://YOUR_PI_IP_OR_DOMAIN:3000/notify
+BOT_NOTIFY_SECRET=<same value as the bot's BOT_NOTIFY_SECRET>
 ```
+
+Generate the secret once (e.g. `openssl rand -hex 32`) and set it as
+`BOT_NOTIFY_SECRET` in **both** the bot's `.env` and the Lambda. The bot
+rejects `/notify` requests without it (401), and disables the endpoint (503)
+if the bot itself has no secret configured.
 
 **Important:** Replace `YOUR_PI_IP_OR_DOMAIN` with:
 - Local IP if Lambda is on same network: `http://192.168.x.x:3000/notify`
@@ -160,6 +166,7 @@ curl -X POST http://YOUR_PI_IP:3000/notify \
 | `AWS_REGION` | ✅ | AWS region |
 | `RCON_PASSWORD` | ✅ | Minecraft RCON password |
 | `BOT_NOTIFY_URL` | ✅ | Bot HTTP endpoint |
+| `BOT_NOTIFY_SECRET` | ✅ | Shared secret sent as `X-Notify-Secret`; must match the bot |
 | `RCON_HOST` | ❌ | RCON hostname (defaults to public IP) |
 | `RCON_PORT` | ❌ | RCON port (default 25575) |
 | `IDLE_THRESHOLD_MINUTES` | ❌ | Minutes idle before stop (default 20) |

@@ -3,6 +3,7 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 import express, { Express, Request, Response } from 'express';
+import { timingSafeEqual } from 'crypto';
 import { Client, GatewayIntentBits, Events, Interaction, TextChannel } from 'discord.js';
 import { registerCommands, getCommandHandler } from './commands/register';
 import { validateConfig, CONFIG } from './utils/config';
@@ -21,12 +22,30 @@ const HTTP_PORT = parseInt(process.env.BOT_HTTP_PORT || '3000', 10);
 
 app.use(express.json());
 
+/** Constant-time check of the shared secret the Lambda sends with each notification. */
+function hasValidNotifySecret(req: Request): boolean {
+  const expected = CONFIG.notify.secret;
+  const provided = req.get('X-Notify-Secret') || '';
+  if (!expected) return false;
+  const a = Buffer.from(provided);
+  const b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
 /**
  * POST /notify - Lambda sends server notifications
  */
 app.post('/notify', async (req: Request, res: Response) => {
+  if (!CONFIG.notify.secret) {
+    return res.status(503).json({ error: 'Notifications disabled: BOT_NOTIFY_SECRET not configured' });
+  }
+  if (!hasValidNotifySecret(req)) {
+    Logger.warn(`Rejected /notify request with bad secret from ${req.ip}`);
+    return res.status(401).json({ error: 'Unauthorized' });
+  }
+
   try {
-    const { title, description, idleMinutes } = req.body;
+    const { title, description } = req.body;
 
     if (!title || !description) {
       return res.status(400).json({ error: 'Missing required fields: title, description' });
@@ -100,10 +119,17 @@ client.on(Events.InteractionCreate, async (interaction: Interaction) => {
     await command.execute(interaction);
   } catch (error) {
     Logger.error(`Error executing command ${interaction.commandName}`, error);
-    await interaction.reply({
-      content: '❌ An error occurred while executing this command',
-      ephemeral: true,
-    });
+    const content = '❌ An error occurred while executing this command';
+    try {
+      // Commands usually defer first; reply() would throw in that case
+      if (interaction.deferred || interaction.replied) {
+        await interaction.editReply({ content });
+      } else {
+        await interaction.reply({ content, ephemeral: true });
+      }
+    } catch (replyError) {
+      Logger.error('Failed to send error reply', replyError);
+    }
   }
 });
 

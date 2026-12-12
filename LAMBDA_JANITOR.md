@@ -135,7 +135,8 @@ await fetch(webhookUrl, {
 |----------|-------|---------|
 | `RCON_HOST` | RCON server hostname | Uses EC2 public IP |
 | `RCON_PORT` | RCON port | `25575` |
-| `DISCORD_WEBHOOK_URL` | Discord webhook for notifications | (notifications disabled) |
+| `BOT_NOTIFY_URL` | Bot `/notify` endpoint for auto-stop messages | (notifications disabled) |
+| `BOT_NOTIFY_SECRET` | Shared secret; must match the bot's `BOT_NOTIFY_SECRET` | (required if `BOT_NOTIFY_URL` set) |
 
 ---
 
@@ -407,6 +408,14 @@ aws ec2 authorize-security-group-ingress \
   --port 25575 \
   --cidr 0.0.0.0/0
 ```
+
+> ⚠️ **Security:** RCON is unencrypted and gives full server control. While
+> it is reachable from the internet, use a long random password
+> (`openssl rand -hex 32`) in `server.properties` and in `RCON_PASSWORD` —
+> the bot and Lambda now refuse to run with an empty one. If you only need
+> the bot (not the Lambda) to reach RCON, restrict `--cidr` to the bot's IP
+> instead of `0.0.0.0/0`. A later phase replaces public RCON with an
+> on-instance agent so this port can be closed entirely.
 
 ### EC2 tag not updating
 

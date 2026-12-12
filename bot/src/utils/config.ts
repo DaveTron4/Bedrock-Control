@@ -25,6 +25,11 @@ export const CONFIG = {
     timeout: parseInt(process.env.RCON_TIMEOUT_MS || '5000', 10),
   },
 
+  // Shared secret the Lambda janitor must send to POST /notify
+  notify: {
+    secret: process.env.BOT_NOTIFY_SECRET || '',
+  },
+
   // Bot Configuration
   bot: {
     prefix: '/',
@@ -42,5 +47,9 @@ export function validateConfig(): void {
   }
   if (!CONFIG.aws.instanceId) {
     throw new Error('EC2_INSTANCE_ID environment variable is required');
+  }
+  // RCON is reachable over the network, so an empty password is never acceptable
+  if (!CONFIG.rcon.password) {
+    throw new Error('RCON_PASSWORD environment variable is required');
   }
 }

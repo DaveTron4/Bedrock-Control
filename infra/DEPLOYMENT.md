@@ -17,12 +17,12 @@ This guide explains how to deploy the Dockerized Minecraft Forge server to an EC
 ```bash
 # Replace BUCKET_NAME with your desired bucket name
 aws s3api create-bucket \
-  --bucket my-bedrock-control-worlds \
+  --bucket bedrock-control-s3-bucket \
   --region us-east-1
 
 # Enable encryption
 aws s3api put-bucket-encryption \
-  --bucket my-bedrock-control-worlds \
+  --bucket bedrock-control-s3-bucket \
   --server-side-encryption-configuration '{
     "Rules": [
       {
@@ -34,7 +34,7 @@ aws s3api put-bucket-encryption \
   }'
 
 # Create backup folder
-aws s3api put-object --bucket my-bedrock-control-worlds --key backups/
+aws s3api put-object --bucket bedrock-control-s3-bucket --key backups/
 ```
 
 ### 2. Attach IAM Role to EC2 Instance
@@ -53,8 +53,8 @@ Create an IAM policy and attach it to your instance role:
         "s3:ListBucket"
       ],
       "Resource": [
-        "arn:aws:s3:::my-bedrock-control-worlds",
-        "arn:aws:s3:::my-bedrock-control-worlds/*"
+        "arn:aws:s3:::bedrock-control-s3-bucket",
+        "arn:aws:s3:::bedrock-control-s3-bucket/*"
       ]
     }
   ]
@@ -98,7 +98,7 @@ When launching a new EC2 instance, add the following under **User Data**:
 #!/bin/bash
 curl -O https://raw.githubusercontent.com/your-repo/infra/scripts/bootstrap-docker.sh
 chmod +x bootstrap-docker.sh
-S3_BUCKET="my-bedrock-control-worlds" bash bootstrap-docker.sh
+S3_BUCKET="bedrock-control-s3-bucket" bash bootstrap-docker.sh
 ```
 
 ### 4. Copy Server Files to Instance
@@ -177,7 +177,7 @@ ssh ubuntu@INSTANCE_IP
 sudo /opt/minecraft/backup_and_upload.sh
 
 # Verify in S3
-aws s3 ls s3://my-bedrock-control-worlds/
+aws s3 ls s3://bedrock-control-s3-bucket/
 
 # Check systemd service
 sudo systemctl status minecraft-docker.service
@@ -221,7 +221,7 @@ ssh ubuntu@NEW_INSTANCE_IP
 
 # Download and extract world
 mkdir -p /opt/minecraft
-aws s3 cp s3://my-bedrock-control-worlds/world.tar.gz /tmp/
+aws s3 cp s3://bedrock-control-s3-bucket/world.tar.gz /tmp/
 tar -xzf /tmp/world.tar.gz -C /opt/minecraft/
 ```
 
@@ -247,7 +247,7 @@ docker logs mc-server
 # Check IAM role
 aws sts get-caller-identity
 # Check S3 bucket access
-aws s3 ls s3://my-bedrock-control-worlds/
+aws s3 ls s3://bedrock-control-s3-bucket/
 ```
 
 **Server is slow:**
@@ -255,7 +255,7 @@ aws s3 ls s3://my-bedrock-control-worlds/
 - Check instance CPU/memory: `top`, `free -h`
 
 **World data lost:**
-- Check S3 recent backups: `aws s3 ls s3://my-bedrock-control-worlds/backups/`
+- Check S3 recent backups: `aws s3 ls s3://bedrock-control-s3-bucket/backups/`
 - Restore from timestamped backup (see above)
 
 ## Next Steps

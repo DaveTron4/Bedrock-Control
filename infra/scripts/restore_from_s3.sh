@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-S3_BUCKET="bedrock-control-s3-bucket"
+S3_BUCKET="${S3_BUCKET:-bedrock-control-s3-bucket}"
 WORLD_ZIP="/tmp/world.tar.gz"
 WORLD_DIR="/opt/minecraft/world"
 

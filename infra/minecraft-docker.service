@@ -1,11 +1,14 @@
 [Unit]
 Description=Minecraft Forge Docker Server
-After=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
 Requires=docker.service
 
 [Service]
 Type=simple
 Restart=on-failure
+# Optional overrides (e.g. S3_BUCKET=...) for the backup script
+EnvironmentFile=-/opt/minecraft/bedrock.env
 ExecStart=/usr/bin/docker start -a mc-server
 ExecStop=/usr/bin/docker stop -t 120 mc-server
 ExecStopPost=/opt/minecraft/backup_and_upload.sh

@@ -8,6 +8,36 @@ import { runRawCommand } from '../services/rcon';
 import { Logger } from '../utils/logger';
 import type { SlashCommand } from '../types';
 
+// Commands that must go through /stop (so the world is saved and backed up) or
+// that grant permissions. Note: /rcon is still admin-only and fully trusted —
+// mods can register their own aliases, so this is a guard rail, not a sandbox.
+const BLOCKED_COMMANDS = new Set(['stop', 'op', 'deop']);
+
+// Discord embed field values are limited to 1024 characters
+const MAX_FIELD_LENGTH = 1024;
+
+/** Strip a leading "/" and a "minecraft:" namespace, lowercase. */
+function normalizeToken(token: string): string {
+  return token.toLowerCase().replace(/^\//, '').replace(/^minecraft:/, '');
+}
+
+/**
+ * Returns the blocked command name if `cmd` would run one, either directly
+ * (`stop`, `/minecraft:stop`) or nested via `execute ... run <cmd>`.
+ */
+export function findBlockedCommand(cmd: string): string | undefined {
+  const tokens = cmd.trim().split(/\s+/).map(normalizeToken);
+  for (let i = 0; i < tokens.length; i++) {
+    const isCommandPosition = i === 0 || tokens[i - 1] === 'run';
+    if (isCommandPosition && BLOCKED_COMMANDS.has(tokens[i])) return tokens[i];
+  }
+  return undefined;
+}
+
+function truncate(text: string, max: number): string {
+  return text.length <= max ? text : `${text.slice(0, max - 15)}\n…(truncated)`;
+}
+
 const command: SlashCommand = {
   data: new SlashCommandBuilder()
     .setName('rcon')
@@ -26,10 +56,10 @@ const command: SlashCommand = {
 
     const cmd = interaction.options.getString('command', true).trim();
 
-    const blocked = ['stop', 'restart', 'op ', 'deop '];
-    if (blocked.some((b) => cmd.toLowerCase().startsWith(b))) {
+    const blocked = findBlockedCommand(cmd);
+    if (blocked) {
       await interaction.editReply({
-        content: `❌ The command \`${cmd}\` is blocked. Use \`/stop\` for server shutdown.`,
+        content: `❌ \`${blocked}\` is blocked via /rcon. Use \`/stop\` for server shutdown; manage ops on the server directly.`,
       });
       return;
     }
@@ -43,7 +73,11 @@ const command: SlashCommand = {
         .setColor(0x5865f2)
         .addFields(
           { name: 'Command', value: `\`${cmd}\`` },
-          { name: 'Response', value: response.trim() || '_No output_' }
+          {
+            name: 'Response',
+            // 8 chars of headroom for the code fence
+            value: response.trim() ? `\`\`\`\n${truncate(response.trim(), MAX_FIELD_LENGTH - 8)}\n\`\`\`` : '_No output_',
+          }
         )
         .setFooter({ text: `Executed by ${interaction.user.tag}` })
         .setTimestamp();

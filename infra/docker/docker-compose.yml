@@ -11,8 +11,8 @@ services:
       - "25565:25565"
       - "25575:25575"
     volumes:
-      - ./world:/data/world
-      - ./logs:/data/logs
+      # Mount the whole server dir so whitelist/ops/bans/server.properties persist
+      - .:/data
     environment:
       JVM_XMS: 1G
       JVM_XMX: 6G
@@ -39,5 +39,5 @@ services:
         while true; do
           sleep 1800
           tar -C /opt/minecraft -czf /tmp/backup.tar.gz world/ logs/ &&
-          aws s3 cp /tmp/backup.tar.gz s3://my-bedrock-control-worlds/backups/world-$(date +%s).tar.gz
+          aws s3 cp /tmp/backup.tar.gz s3://${S3_BUCKET:-bedrock-control-s3-bucket}/backups/world-$(date +%s).tar.gz
         done
