@@ -78,7 +78,7 @@ The code works once and expires after 15 minutes. If it expires, run `/setup sta
 
 If Windows Firewall asks about Docker, allow it on private networks.
 
-Friends on the same Wi-Fi can join with your laptop's local IP address (`ipconfig` shows it as **IPv4 Address**). For friends elsewhere you'd need port forwarding on your router. That's out of scope for this local test.
+Friends on the same Wi-Fi can join with your laptop's local IP address (`ipconfig` shows it as **IPv4 Address**). For friends elsewhere, set up a playit.gg tunnel as in [agent-host.md](agent-host.md#4-let-friends-join-with-playitgg) and put its address in `.env` as `MC_PUBLIC_ADDRESS`.
 
 ## 6. Things to try
 
@@ -126,6 +126,10 @@ docker compose cp agent:/state/backups ./backups
 docker rm -f craftctl-mc
 docker compose down -v
 ```
+
+## Next: move the bot to a Raspberry Pi
+
+When you want the bot online while your laptop is off, follow [deploy-pi.md](deploy-pi.md). Minecraft can stay on this laptop: [agent-host.md](agent-host.md) explains how to point the agent at the Pi and keep your world.
 
 ## Troubleshooting
 

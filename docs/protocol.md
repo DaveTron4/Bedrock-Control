@@ -18,14 +18,14 @@ This page describes protocol **v1**. The schemas live in [`packages/protocol/src
 
 ## Messages: agent → control plane
 
-| type        | Fields                                                                       | When                                  |
-| ----------- | ---------------------------------------------------------------------------- | ------------------------------------- |
-| `hello`     | `protocolVersion`, `agentVersion`, `capabilities[]`, `publicIp?`             | Right after connecting                |
-| `heartbeat` | —                                                                            | Every 20 seconds                      |
-| `state`     | `state` (`stopped` / `starting` / `ready` / `stopping` / `backing_up`)       | On every state change                 |
-| `players`   | `online`, `max`, `names[]`                                                   | Every poll in which the count changed |
-| `result`    | `ok`, `output?`, `error?`                                                    | Answer to a command                   |
-| `event`     | `kind` (`idle_warning` / `idle_stop` / `crashed` / `backup_done`), `message` | Something to post in Discord          |
+| type        | Fields                                                                           | When                                  |
+| ----------- | -------------------------------------------------------------------------------- | ------------------------------------- |
+| `hello`     | `protocolVersion`, `agentVersion`, `capabilities[]`, `publicIp?`, `joinAddress?` | Right after connecting                |
+| `heartbeat` | —                                                                                | Every 20 seconds                      |
+| `state`     | `state` (`stopped` / `starting` / `ready` / `stopping` / `backing_up`)           | On every state change                 |
+| `players`   | `online`, `max`, `names[]`                                                       | Every poll in which the count changed |
+| `result`    | `ok`, `output?`, `error?`                                                        | Answer to a command                   |
+| `event`     | `kind` (`idle_warning` / `idle_stop` / `crashed` / `backup_done`), `message`     | Something to post in Discord          |
 
 ## Messages: control plane → agent
 
@@ -38,6 +38,8 @@ This page describes protocol **v1**. The schemas live in [`packages/protocol/src
 | `backup`       | —                                         | Back up now, without stopping                                                         |
 | `rcon`         | `command` (≤256 chars)                    | Run a console command. The control plane checks the blocklist first                   |
 | `logs_tail`    | `lines` (1–500)                           | Return the last N log lines in `result.output`                                        |
+
+`hello.joinAddress` (optional, added within v1) is the address players use for this host, such as a playit.gg tunnel address. It comes from the agent's `MC_PUBLIC_ADDRESS` and must be a hostname or IPv4 address with an optional `:port`. The control plane shows it in `/server start` and `/server status`, and falls back to its own `MC_CONNECT_ADDRESS` when an agent doesn't send one.
 
 Planned for later versions: `restore` and `upgrade`. They'll be added as optional message types.
 

@@ -19,6 +19,8 @@ export interface ServerStatus {
   online: boolean;
   state: ServerState | null;
   players: PlayersSnapshot | null;
+  /** Address the host's agent reported for players (null: use the default). */
+  joinAddress: string | null;
   agent: AgentStatus | null;
   pendingChanges: boolean;
 }
@@ -62,6 +64,7 @@ export class ServerService {
       online,
       state: online ? this.hub.getState(hostId) : null,
       players: online ? this.hub.getPlayers(hostId) : null,
+      joinAddress: online ? this.hub.getJoinAddress(hostId) : null,
       agent: await this.repo.getAgentStatus(guildId),
       pendingChanges: server !== null && server.appliedVersion < server.configVersion,
     };
@@ -110,6 +113,11 @@ export class ServerService {
   }
 
   /** Wait until a start finishes: 'ready', or 'stopped' if it crashed. */
+  /** The address the host reported for players, or null when it reported none. */
+  joinAddress(hostId: string): string | null {
+    return this.hub.getJoinAddress(hostId);
+  }
+
   waitForStartOutcome(hostId: string): Promise<ServerState> {
     return this.hub.waitForState(
       hostId,

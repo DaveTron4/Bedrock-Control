@@ -1,7 +1,7 @@
 import { Repository } from '@craftctl/db';
 import { createTestDatabase } from '@craftctl/db/testing';
 import { ServerService } from '../core/server-service.js';
-import { AgentHub } from '../hub/agent-hub.js';
+import { AgentHub, type AgentInfo } from '../hub/agent-hub.js';
 import { FakeAgent } from '../hub/fake-agent.js';
 
 export const GUILD = 'guild-1';
@@ -23,12 +23,12 @@ export async function createHarness() {
       return repo.acceptEula(guildId, 'admin');
     },
     /** Create the server, pair a host and connect a fake agent to it. */
-    async pairAgent(guildId = GUILD) {
+    async pairAgent(guildId = GUILD, info: AgentInfo = {}) {
       await repo.acceptEula(guildId, 'admin');
       const code = await repo.createPairingCode(guildId);
       const paired = await repo.redeemPairingCode(code, '0.1.0');
       if (!paired) throw new Error('pairing failed');
-      const agent = new FakeAgent(hub, paired.hostId).connect();
+      const agent = new FakeAgent(hub, paired.hostId).connect(info);
       return { agent, hostId: paired.hostId, token: paired.token };
     },
   };

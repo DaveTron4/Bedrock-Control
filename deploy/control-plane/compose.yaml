@@ -1,0 +1,72 @@
+# The always-on Discord bot (control plane) for a Raspberry Pi or any small
+# Linux box. Uses the published images; nothing is built here.
+# Guide: docs/deploy-pi.md
+name: craftctl-bot
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: craftctl
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: craftctl
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U craftctl -d craftctl']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  control-plane:
+    image: ghcr.io/davetron4/craftctl-control-plane:${CRAFTCTL_TAG:-edge}
+    environment:
+      DISCORD_TOKEN: ${DISCORD_TOKEN:?Set DISCORD_TOKEN in .env}
+      DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID:?Set DISCORD_CLIENT_ID in .env}
+      DISCORD_DEV_GUILD_ID: ${DISCORD_DEV_GUILD_ID:-}
+      DATABASE_URL: postgres://craftctl:${POSTGRES_PASSWORD}@postgres:5432/craftctl
+      AGENT_CONTROL_PLANE_URL: ${AGENT_CONTROL_PLANE_URL:?Set AGENT_CONTROL_PLANE_URL in .env, e.g. http://192.168.1.50:8080}
+      MC_CONNECT_ADDRESS: ${MC_CONNECT_ADDRESS:-localhost}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      # Agents on your home network connect here. Never forward this port on
+      # your router; for agents elsewhere use Tailscale (see docs/deploy-pi.md).
+      - '${BIND_ADDRESS:-0.0.0.0}:8080:8080'
+    restart: unless-stopped
+
+  # Nightly database dump, keeping the last 7. Restore: docs/deploy-pi.md
+  db-backup:
+    image: postgres:16-alpine
+    environment:
+      PGHOST: postgres
+      PGUSER: craftctl
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: craftctl
+    volumes:
+      - db-backups:/backups
+    entrypoint:
+      - sh
+      - -c
+      - |
+        set -o pipefail
+        while true; do
+          file=/backups/craftctl-$$(date +%Y%m%d-%H%M%S).sql.gz
+          if pg_dump --clean --if-exists | gzip > "$$file.tmp"; then
+            mv "$$file.tmp" "$$file" && echo "Saved $$file"
+          else
+            rm -f "$$file.tmp"; echo "Backup failed" >&2
+          fi
+          ls -1t /backups/craftctl-*.sql.gz 2>/dev/null | tail -n +8 | xargs -r rm --
+          sleep 86400
+        done
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  db-backups:

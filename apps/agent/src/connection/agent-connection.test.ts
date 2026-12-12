@@ -72,6 +72,14 @@ describe('AgentConnection', () => {
     expect(authHeaders[0]).toBe('Bearer secret-token');
     expect(received[0]).toMatchObject({ type: 'hello', protocolVersion: 1, agentVersion: '0.1.0' });
     expect(onConnected).toHaveBeenCalledOnce();
+    expect(received[0]).not.toHaveProperty('joinAddress');
+  });
+
+  it('includes the join address in hello when configured', async () => {
+    connect({ joinAddress: 'friends.joinmc.link' });
+    await vi.waitFor(() => {
+      expect(received[0]).toMatchObject({ type: 'hello', joinAddress: 'friends.joinmc.link' });
+    });
   });
 
   it('runs commands and replies with results', async () => {

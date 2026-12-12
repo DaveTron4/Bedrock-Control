@@ -44,6 +44,8 @@ describe('/setup', () => {
     expect(ctx.prompts[0]?.confirmLabel).toMatch(/EULA/);
     expect(ctx.lastText()).toMatch(/Pairing code: [A-Z2-9]{4}-[A-Z2-9]{4}/);
     expect(ctx.lastText()).toContain('docker compose up -d agent');
+    expect(ctx.lastText()).toContain('CONTROL_PLANE_URL=http://control-plane:8080');
+    expect(ctx.lastText()).toContain('deploy/agent');
     expect((await h.repo.getServer(GUILD))?.eulaAccepted).toBe(true);
     expect(await h.repo.getNotificationChannel(GUILD)).toBe('chan-9');
   });
@@ -82,6 +84,18 @@ describe('/server', () => {
     expect(ctx.deferred).toEqual({ ephemeral: false });
     expect(ctx.allText()).toContain('Starting the server');
     expect(ctx.lastText()).toContain('Join in Minecraft at **localhost**');
+  });
+
+  it("uses the host's own join address when its agent reports one", async () => {
+    const { agent } = await h.pairAgent(GUILD, { joinAddress: 'friends.joinmc.link' });
+    const pending = run('server', { subcommand: 'start' });
+    await expect.poll(() => agent.sent('start').length).toBe(1);
+    agent.reportState('ready');
+    expect((await pending).lastText()).toContain('Join in Minecraft at **friends.joinmc.link**');
+
+    const ctx = await run('server', { subcommand: 'status' });
+    expect(ctx.lastText()).toContain('friends.joinmc.link');
+    expect(ctx.lastText()).not.toContain('localhost');
   });
 
   it('reports a failed start', async () => {
@@ -141,6 +155,7 @@ describe('/server', () => {
     agent.reportState('ready');
     ctx = await run('server', { subcommand: 'status' });
     expect(ctx.lastText()).toContain('Running');
+    expect(ctx.lastText()).toContain('localhost');
     expect(ctx.lastText()).toContain('checking');
     agent.reportPlayers(['Alex', 'Sam']);
     ctx = await run('server', { subcommand: 'status' });

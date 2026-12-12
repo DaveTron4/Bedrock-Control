@@ -1,3 +1,4 @@
+import { JoinAddressSchema } from '@craftctl/protocol';
 import { z } from 'zod';
 
 const optionalString = z
@@ -19,6 +20,11 @@ const EnvSchema = z.object({
   MC_HOST_PORT: z.coerce.number().int().min(1).max(65535).default(25565),
   /** Where the agent reaches RCON. Defaults to the container name on the shared network. */
   MC_RCON_HOST: optionalString,
+  /** The address players use, e.g. your playit.gg tunnel address. Shown in Discord. */
+  MC_PUBLIC_ADDRESS: z.preprocess(
+    (value) => (typeof value === 'string' ? value.trim() || undefined : value),
+    JoinAddressSchema.optional(),
+  ),
   BACKUP_KEEP: z.coerce.number().int().min(1).max(100).default(5),
   POLL_INTERVAL_SECONDS: z.coerce.number().int().min(5).max(300).default(30),
 });

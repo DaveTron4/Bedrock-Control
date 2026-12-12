@@ -89,9 +89,9 @@ export const setupCommand: CommandDefinition = {
           color: COLORS.ok,
           title: `Pairing code: ${code}`,
           description: [
-            'On the machine that will run the server, in your craftctl folder:',
+            'On the machine that will run the Minecraft server, in its craftctl agent folder (`deploy/agent`, or the repo root for the all-in-one local setup):',
             '',
-            `1. In \`.env\`, set \`PAIR_CODE=${code}\` (and \`CONTROL_PLANE_URL=${agentControlPlaneUrl}\` if the agent runs elsewhere).`,
+            `1. In \`.env\`, set \`PAIR_CODE=${code}\` and \`CONTROL_PLANE_URL=${agentControlPlaneUrl}\`.`,
             '2. Run `docker compose up -d agent`.',
             '3. Check here with `/setup status`.',
             '',

@@ -47,6 +47,7 @@ services:
     environment:
       CONTROL_PLANE_URL: http://control-plane:8080
       PAIR_CODE: ${PAIR_CODE:-}
+      MC_PUBLIC_ADDRESS: ${MC_PUBLIC_ADDRESS:-}
       MC_DATA_VOLUME: craftctl_mc-data
       MC_NETWORK: craftctl_default
       MC_HOST_PORT: ${MC_HOST_PORT:-25565}

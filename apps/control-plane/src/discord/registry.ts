@@ -13,7 +13,7 @@ export interface Services {
   servers: ServerService;
   /** URL the agent uses to reach the control plane, shown in /setup instructions. */
   agentControlPlaneUrl: string;
-  /** Address players type into Minecraft, e.g. "localhost". */
+  /** Fallback address players type into Minecraft, used when the host's agent reports none. */
   connectAddress: string;
 }
 

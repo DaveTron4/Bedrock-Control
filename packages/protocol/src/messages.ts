@@ -24,6 +24,23 @@ const messageId = z.string().min(1).max(64);
 
 // ── Agent → control plane ────────────────────────────────────────────────────
 
+/**
+ * Where players reach this host's Minecraft server, e.g. a playit.gg address
+ * like "example.joinmc.link" or "203.0.113.5:25565". A hostname or IPv4
+ * address with an optional port; no scheme, path or spaces.
+ */
+export const JoinAddressSchema = z
+  .string()
+  .max(255)
+  .regex(
+    /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,62})(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,62}))*(?::\d{1,5})?$/,
+    'must be a hostname or IP address with an optional :port',
+  )
+  .refine((value) => {
+    const port = /:(\d+)$/.exec(value)?.[1];
+    return port === undefined || (Number(port) >= 1 && Number(port) <= 65535);
+  }, 'port must be between 1 and 65535');
+
 export const HelloMessageSchema = z.object({
   type: z.literal('hello'),
   id: messageId,
@@ -31,6 +48,8 @@ export const HelloMessageSchema = z.object({
   agentVersion: z.string().min(1),
   capabilities: z.array(z.string()),
   publicIp: z.string().optional(),
+  /** Added in v1 (optional): the address players should use for this host. */
+  joinAddress: JoinAddressSchema.optional(),
 });
 
 export const HeartbeatMessageSchema = z.object({

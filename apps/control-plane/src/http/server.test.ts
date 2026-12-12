@@ -142,6 +142,14 @@ describe('GET /agent', () => {
     await expect.poll(() => h.hub.isOnline(hostId)).toBe(false);
   });
 
+  it('remembers the join address from hello', async () => {
+    const { token, hostId } = await pairToken();
+    const agent = openAgent(token);
+    await agent.opened;
+    agent.send({ ...hello, joinAddress: 'friends.joinmc.link' });
+    await expect.poll(() => h.hub.getJoinAddress(hostId)).toBe('friends.joinmc.link');
+  });
+
   it('handles frames sent before authentication finishes', async () => {
     const { token, hostId } = await pairToken();
     const agent = openAgent(token);
