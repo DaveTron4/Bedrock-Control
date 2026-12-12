@@ -2,6 +2,7 @@ import { connectPostgres, Repository } from '@craftctl/db';
 import { createControlPlane } from './app.js';
 import type { Notifier } from './core/notifications.js';
 import { registerCommands, startDiscordBot } from './discord/discord.adapter.js';
+import { describeDiscordStartupError } from './discord/startup-errors.js';
 import { loadEnv } from './env.js';
 import { CONTROL_PLANE_VERSION } from './version.js';
 
@@ -71,6 +72,8 @@ async function main(): Promise<void> {
 }
 
 main().catch((error: unknown) => {
-  log('fatal', error);
+  const hint = describeDiscordStartupError(error);
+  if (hint) log(hint);
+  else log('fatal', error);
   process.exit(1);
 });

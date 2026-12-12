@@ -6,10 +6,28 @@ const optionalString = z
   .transform((value) => (value === '' ? undefined : value))
   .optional();
 
+/** Strip what people often paste around a token: whitespace, quotes and a "Bot " prefix. */
+export function normalizeToken(raw: string): string {
+  return raw
+    .trim()
+    .replace(/^(['"])(.*)\1$/, '$2')
+    .trim()
+    .replace(/^Bot\s+/i, '');
+}
+
 const EnvSchema = z.object({
   DISCORD_TOKEN: z
     .string()
-    .min(1, 'DISCORD_TOKEN is required (Developer Portal → Bot → Reset Token)'),
+    .transform(normalizeToken)
+    .pipe(
+      z
+        .string()
+        .min(1, 'DISCORD_TOKEN is required (Developer Portal → Bot → Reset Token)')
+        .regex(
+          /^[\w-]+\.[\w-]+\.[\w-]+$/,
+          "DISCORD_TOKEN doesn't look like a bot token (three parts separated by dots). Copy it from Bot → Reset Token, not OAuth2 → Client Secret",
+        ),
+    ),
   DISCORD_CLIENT_ID: z.string().regex(/^\d+$/, 'DISCORD_CLIENT_ID must be the Application ID'),
   /** Register commands in one guild only: they appear instantly. Use for development. */
   DISCORD_DEV_GUILD_ID: optionalString.pipe(z.string().regex(/^\d+$/).optional()),
