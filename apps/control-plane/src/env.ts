@@ -1,0 +1,33 @@
+import { z } from 'zod';
+
+const optionalString = z
+  .string()
+  .trim()
+  .transform((value) => (value === '' ? undefined : value))
+  .optional();
+
+const EnvSchema = z.object({
+  DISCORD_TOKEN: z
+    .string()
+    .min(1, 'DISCORD_TOKEN is required (Developer Portal → Bot → Reset Token)'),
+  DISCORD_CLIENT_ID: z.string().regex(/^\d+$/, 'DISCORD_CLIENT_ID must be the Application ID'),
+  /** Register commands in one guild only: they appear instantly. Use for development. */
+  DISCORD_DEV_GUILD_ID: optionalString.pipe(z.string().regex(/^\d+$/).optional()),
+  DATABASE_URL: z.string().startsWith('postgres', 'DATABASE_URL must be a postgres:// URL'),
+  HOST: z.string().default('0.0.0.0'),
+  PORT: z.coerce.number().int().min(1).max(65535).default(8080),
+  /** How agents reach this control plane; shown in /setup instructions. */
+  AGENT_CONTROL_PLANE_URL: z.url().default('http://control-plane:8080'),
+  /** The address players type into Minecraft. */
+  MC_CONNECT_ADDRESS: z.string().min(1).default('localhost'),
+});
+
+export type ControlPlaneEnv = z.infer<typeof EnvSchema>;
+
+export function loadEnv(source: NodeJS.ProcessEnv = process.env): ControlPlaneEnv {
+  const result = EnvSchema.safeParse(source);
+  if (!result.success) {
+    throw new Error(`Invalid control-plane environment:\n${z.prettifyError(result.error)}`);
+  }
+  return result.data;
+}

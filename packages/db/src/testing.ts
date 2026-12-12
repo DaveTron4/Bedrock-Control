@@ -8,7 +8,7 @@ import * as schema from './schema.js';
  * A fresh in-memory Postgres (PGlite) with all migrations applied.
  * Real Postgres semantics, no Docker needed.
  */
-export async function createTestDatabase(): Promise<{ db: Database; close(): Promise<void> }> {
+export async function createTestDatabase(): Promise<{ db: Database; close: () => Promise<void> }> {
   const client = new PGlite();
   const db = drizzle(client, { schema });
   await migrate(db, { migrationsFolder: MIGRATIONS_FOLDER });
