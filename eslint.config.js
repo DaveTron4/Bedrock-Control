@@ -1,5 +1,6 @@
 // @ts-check
 import js from '@eslint/js';
+import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
@@ -9,6 +10,7 @@ export default tseslint.config(
   {
     files: ['**/*.{js,mjs,cjs}'],
     extends: [js.configs.recommended],
+    languageOptions: { globals: globals.node },
   },
   {
     files: ['apps/**/*.ts', 'packages/**/*.ts'],
