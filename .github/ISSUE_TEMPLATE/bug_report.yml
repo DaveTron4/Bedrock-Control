@@ -1,0 +1,28 @@
+name: Bug report
+description: Something isn't working
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Include the slash command you ran and what the bot replied.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: dropdown
+    id: host
+    attributes:
+      label: Host type
+      options: [AWS, Self-managed (own machine), Not sure]
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Agent or bot logs if you have them. Remove passwords and tokens first.
+      render: text

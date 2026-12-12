@@ -1,0 +1,26 @@
+{
+  "name": "@craftctl/agent",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Runs on the customer host: manages the Minecraft container, idle shutdown and backups.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "start": "node dist/main.js"
+  },
+  "dependencies": {
+    "@craftctl/config": "workspace:*",
+    "@craftctl/protocol": "workspace:*"
+  },
+  "devDependencies": {
+    "@craftctl/test-utils": "workspace:*"
+  }
+}

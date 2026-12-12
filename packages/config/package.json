@@ -1,0 +1,21 @@
+{
+  "name": "@craftctl/config",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Server configuration document: schema, defaults and itzg/minecraft-server renderer.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "zod": "^4.1.11"
+  }
+}

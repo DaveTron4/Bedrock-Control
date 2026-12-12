@@ -1,0 +1,21 @@
+{
+  "name": "@craftctl/protocol",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Versioned message schemas shared by the control plane and the agent.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "zod": "^4.1.11"
+  }
+}
