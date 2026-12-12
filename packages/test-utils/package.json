@@ -4,6 +4,9 @@
   "private": true,
   "description": "Shared test helpers: fake RCON server, fake Discord command context.",
   "type": "module",
+  "files": [
+    "dist"
+  ],
   "exports": {
     ".": {
       "source": "./src/index.ts",

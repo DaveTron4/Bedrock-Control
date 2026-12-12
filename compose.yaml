@@ -1,0 +1,69 @@
+# Local setup: everything runs in Docker Desktop. See docs/local-dev.md.
+# The project name fixes the names the agent uses for the Minecraft
+# container's volume (craftctl_mc-data) and network (craftctl_default).
+name: craftctl
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: craftctl
+      POSTGRES_PASSWORD: craftctl
+      POSTGRES_DB: craftctl
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U craftctl -d craftctl']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  control-plane:
+    build:
+      context: .
+      target: control-plane
+    image: craftctl-control-plane:local
+    environment:
+      DISCORD_TOKEN: ${DISCORD_TOKEN:?Set DISCORD_TOKEN in .env}
+      DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID:?Set DISCORD_CLIENT_ID in .env}
+      DISCORD_DEV_GUILD_ID: ${DISCORD_DEV_GUILD_ID:-}
+      DATABASE_URL: postgres://craftctl:craftctl@postgres:5432/craftctl
+      AGENT_CONTROL_PLANE_URL: http://control-plane:8080
+      MC_CONNECT_ADDRESS: ${MC_CONNECT_ADDRESS:-localhost}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      # Only reachable from this computer; agents on it use the compose network
+      - '127.0.0.1:8080:8080'
+    restart: unless-stopped
+
+  agent:
+    build:
+      context: .
+      target: agent
+    image: craftctl-agent:local
+    environment:
+      CONTROL_PLANE_URL: http://control-plane:8080
+      PAIR_CODE: ${PAIR_CODE:-}
+      MC_DATA_VOLUME: craftctl_mc-data
+      MC_NETWORK: craftctl_default
+      MC_HOST_PORT: ${MC_HOST_PORT:-25565}
+    volumes:
+      # Lets the agent create and control the Minecraft container
+      - /var/run/docker.sock:/var/run/docker.sock
+      # The same world volume the Minecraft container uses, for backups
+      - mc-data:/data
+      # Pairing token, RCON password and backups
+      - agent-state:/state
+    depends_on:
+      control-plane:
+        condition: service_healthy
+    # Exits 0 when it is not paired yet, so it isn't restarted in a loop
+    restart: on-failure
+
+volumes:
+  pgdata:
+  mc-data:
+  agent-state:

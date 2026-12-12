@@ -147,20 +147,22 @@ Node 22 LTS, strict TypeScript, pnpm workspaces with Turborepo, discord.js v14, 
 
 ## Environments
 
-| Env        | Control plane                          | Discord app                           | Images                                    |
-| ---------- | -------------------------------------- | ------------------------------------- | ----------------------------------------- |
-| Local      | `docker compose` dev stack (M1)        | your personal test app                | built locally                             |
-| Staging    | Raspberry Pi, Watchtower pulls `:edge` | `craftctl-dev`, guild-scoped commands | `:edge` on each merge to `main`           |
-| Production | ~$5 VM, deploy needs manual approval   | production app, global commands       | `:vX.Y.Z` / `:stable` from release-please |
+| Env        | Control plane                                    | Discord app                           | Images                                    |
+| ---------- | ------------------------------------------------ | ------------------------------------- | ----------------------------------------- |
+| Local      | `compose.yaml`, see [local-dev.md](local-dev.md) | your personal test app                | built locally                             |
+| Staging    | Raspberry Pi, Watchtower pulls `:edge`           | `craftctl-dev`, guild-scoped commands | `:edge` on each merge to `main`           |
+| Production | ~$5 VM, deploy needs manual approval             | production app, global commands       | `:vX.Y.Z` / `:stable` from release-please |
 
 ## Milestones
 
-| #   | Milestone                                                                                                                | Done when                                                                  |
-| --- | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
-| M0  | Foundation: monorepo, CI, docs, ADRs, legacy moved                                                                       | CI passes on a PR; legacy still builds                                     |
-| M1  | Agent and config: renderer, protocol, Docker/RCON/idle/backup, dev compose stack                                         | Agent runs Minecraft locally from a config file; idle stop and backup work |
-| M2  | Control plane core: DB, hub, pairing, self-managed provider, `/setup`, `/server`, `/permissions`, `/settings`, audit log | Friend group plays through the staging bot on a self-managed agent         |
-| M3  | AWS: adapter, CloudFormation, DNS, onboarding docs; retire `legacy/`                                                     | One-click AWS setup works end to end in a fresh account                    |
-| M4  | Full config: `/config`, `/mods`, `/modpack`, `/world`, `/backup`, `/players`                                             | All MVP commands are tested                                                |
-| M5  | Beta hardening: metrics, error reporting, rate limits, runbooks, terms and privacy policy, private beta                  | 5–10 groups, 2 weeks, no data loss                                         |
-| M6  | Monetization: free/Pro gate, payments, `/billing`                                                                        | First paid subscription                                                    |
+✅ done · 🟡 in progress. The local slice of M1 and M2 runs end to end on one machine ([local-dev.md](local-dev.md)); M2 is done once a friend group has played through the staging bot.
+
+| #   | Milestone                                                                                                                   | Done when                                                                  |
+| --- | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| M0  | ✅ Foundation: monorepo, CI, docs, ADRs; the class-project code retired                                                     | CI passes on a PR                                                          |
+| M1  | ✅ Agent and config: renderer, protocol, Docker/RCON/idle/backup, dev compose stack                                         | Agent runs Minecraft locally from a config file; idle stop and backup work |
+| M2  | 🟡 Control plane core: DB, hub, pairing, self-managed provider, `/setup`, `/server`, `/permissions`, `/settings`, audit log | Friend group plays through the staging bot on a self-managed agent         |
+| M3  | AWS: adapter, CloudFormation, DNS, onboarding docs                                                                          | One-click AWS setup works end to end in a fresh account                    |
+| M4  | Full config: `/config`, `/mods`, `/modpack`, `/world`, `/backup`, `/players`                                                | All MVP commands are tested                                                |
+| M5  | Beta hardening: metrics, error reporting, rate limits, runbooks, terms and privacy policy, private beta                     | 5–10 groups, 2 weeks, no data loss                                         |
+| M6  | Monetization: free/Pro gate, payments, `/billing`                                                                           | First paid subscription                                                    |

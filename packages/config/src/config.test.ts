@@ -45,6 +45,7 @@ describe('renderItzgEnv', () => {
       PVP: 'true',
       MEMORY: '2G',
       ENABLE_WHITELIST: 'true',
+      ENFORCE_WHITELIST: 'true',
     });
   });
 
@@ -64,6 +65,25 @@ describe('renderItzgEnv', () => {
     expect(env).not.toHaveProperty('MOTD');
     expect(env).not.toHaveProperty('MAX_PLAYERS');
     expect(env).toHaveProperty('DIFFICULTY', 'normal');
+  });
+
+  it('synchronizes the whitelist and ops lists when they are set', () => {
+    const env = renderItzgEnv(
+      { ...DEFAULT_CONFIG, whitelist: ['Alex', 'Steve_2'], ops: ['Alex'] },
+      { eulaAccepted: true },
+    );
+    expect(env).toMatchObject({
+      WHITELIST: 'Alex,Steve_2',
+      EXISTING_WHITELIST_FILE: 'SYNCHRONIZE',
+      OPS: 'Alex',
+      EXISTING_OPS_FILE: 'SYNCHRONIZE',
+    });
+  });
+
+  it('rejects invalid Minecraft usernames', () => {
+    expect(() => parseServerConfig({ ...DEFAULT_CONFIG, whitelist: ['ab'] })).toThrow();
+    expect(() => parseServerConfig({ ...DEFAULT_CONFIG, whitelist: ['has space'] })).toThrow();
+    expect(() => parseServerConfig({ ...DEFAULT_CONFIG, ops: ['x'.repeat(17)] })).toThrow();
   });
 
   it('never exposes non-renderable keys as manageable', () => {

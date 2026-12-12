@@ -4,6 +4,9 @@
   "private": true,
   "description": "Server configuration document: schema, defaults and itzg/minecraft-server renderer.",
   "type": "module",
+  "files": [
+    "dist"
+  ],
   "exports": {
     ".": {
       "source": "./src/index.ts",

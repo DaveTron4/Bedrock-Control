@@ -1,5 +1,4 @@
-/**
- * Postgres schema, migrations and repositories (Drizzle ORM).
- * Implemented in milestone M2 — see docs/architecture.md#data-model.
- */
-export {};
+export * from './client.js';
+export * from './repository.js';
+export * from './secrets.js';
+export * as schema from './schema.js';

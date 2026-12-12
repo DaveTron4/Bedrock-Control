@@ -1,0 +1,5 @@
+# Keep LF line endings on Windows checkouts, so scripts and Dockerfiles work in containers
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary

@@ -9,7 +9,7 @@ The control plane needs relational data (guilds, hosts, servers, permissions, au
 
 ## Decision
 
-Use Postgres 16 with Drizzle ORM and drizzle-kit migrations. Config documents are stored as `jsonb` and validated with `@craftctl/config` on read and on write. Integration tests run against a real Postgres through Testcontainers.
+Use Postgres 16 with Drizzle ORM and drizzle-kit migrations. Config documents are stored as `jsonb` and validated with `@craftctl/config` on read and on write. Repository tests run against PGlite (Postgres compiled to WASM, in-process) with the real migrations applied, so tests need no Docker locally or in CI. Production uses postgres.js against Postgres 16.
 
 ## Consequences
 

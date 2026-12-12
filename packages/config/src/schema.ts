@@ -1,5 +1,9 @@
 import { z } from 'zod';
 
+/** Minecraft Java usernames: 3–16 letters, digits or underscores. */
+export const MINECRAFT_NAME = /^[A-Za-z0-9_]{3,16}$/;
+const minecraftName = z.string().regex(MINECRAFT_NAME, 'not a valid Minecraft username');
+
 export const LOADERS = ['vanilla', 'paper', 'fabric', 'forge', 'neoforge'] as const;
 export type Loader = (typeof LOADERS)[number];
 
@@ -19,6 +23,10 @@ export const ServerConfigSchema = z.object({
   pvp: z.boolean(),
   memoryGb: z.number().int().min(1).max(64),
   whitelistEnabled: z.boolean(),
+  /** Players allowed to join. Discord is the source of truth; the server file is synchronized to it. */
+  whitelist: z.array(minecraftName).max(500),
+  /** Server operators. */
+  ops: z.array(minecraftName).max(50),
   idleTimeoutMinutes: z.number().int().min(5).max(120),
   /**
    * Settings the user has taken over manually (`/config unmanage`).
@@ -40,6 +48,8 @@ export const DEFAULT_CONFIG: ServerConfig = {
   pvp: true,
   memoryGb: 2,
   whitelistEnabled: true,
+  whitelist: [],
+  ops: [],
   idleTimeoutMinutes: 30,
   unmanaged: [],
 };

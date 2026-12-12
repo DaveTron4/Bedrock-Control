@@ -37,23 +37,37 @@ jobs:
         if: always()
         run: node .github/scripts/coverage-summary.mjs >> "$GITHUB_STEP_SUMMARY"
 
-  legacy:
-    name: Legacy (class project) still builds
+  docker:
+    name: Docker images build
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        target: [agent, control-plane]
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v5
+      - uses: docker/setup-buildx-action@v3
+      - name: Build ${{ matrix.target }} (not pushed)
+        uses: docker/build-push-action@v6
         with:
-          node-version-file: .nvmrc
-          # setup-node v5 auto-caches for the root packageManager (pnpm), which
-          # this npm-only job doesn't install
-          package-manager-cache: false
-      - name: Typecheck legacy bot
-        working-directory: legacy/bot
-        run: npm install --no-audit --no-fund && npx tsc --noEmit
-      - name: Typecheck and build legacy janitor
-        working-directory: legacy/lambda/janitor
-        run: npm ci --no-audit --no-fund && npx tsc --noEmit && npm run build
+          context: .
+          target: ${{ matrix.target }}
+          push: false
+          cache-from: type=gha,scope=${{ matrix.target }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.target }}
+
+  security:
+    name: Security scan (Semgrep)
+    runs-on: ubuntu-latest
+    container:
+      image: semgrep/semgrep:1.186.0
+    steps:
+      - uses: actions/checkout@v7
+      - name: Scan for security issues
+        run: >-
+          semgrep scan
+          --config p/typescript --config p/javascript --config p/nodejsscan
+          --exclude '**/*.test.ts'
+          --metrics off --error
 
   workflows:
     name: Lint GitHub workflows

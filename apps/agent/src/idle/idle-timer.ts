@@ -12,7 +12,7 @@ export interface IdleTimerOptions {
  * caller passes `nowMs`) so it is trivial to test.
  *
  * Lives in agent memory, so a new boot always starts a fresh timer — this
- * avoids the legacy janitor bug where a stale "idle since" tag from a previous
+ * avoids the original class project's bug where a stale "idle since" tag from a previous
  * session stopped the server right after /start.
  */
 export class IdleTimer {
@@ -54,6 +54,10 @@ export class IdleTimer {
       return { type: 'warn', minutesLeft: Math.ceil(minutesLeft) };
     }
     return { type: 'none' };
+  }
+
+  get timeoutMinutes(): number {
+    return this.options.timeoutMinutes;
   }
 
   reset(): void {
