@@ -94,6 +94,8 @@ Friends on the same Wi-Fi can join with your laptop's local IP address (`ipconfi
 
 ## 7. Day to day
 
+After editing `.env`, run `docker compose up -d` (not `restart`). Only `up` recreates the containers with the new values.
+
 See what's happening:
 
 ```powershell
@@ -127,11 +129,12 @@ docker compose down -v
 
 ## Troubleshooting
 
-| Problem                                                           | Fix                                                                                                                                         |
-| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `docker compose` says `Set DISCORD_TOKEN in .env`                 | `.env` is missing or not saved next to `compose.yaml`                                                                                       |
-| Slash commands don't appear                                       | Check `DISCORD_DEV_GUILD_ID`, and that the invite URL included `applications.commands`. Restart Discord                                     |
-| `/setup status` says the agent is offline                         | `docker compose logs agent`. "Not paired yet" means `PAIR_CODE` is empty; "invalid, expired or already used" means run `/setup start` again |
-| `/server start` says the server stopped while starting            | Run `/server logs`. Out of memory is common: lower it with `/config memory 2`, or give Docker Desktop more memory                           |
-| `docker compose down` fails with "network … has active endpoints" | The Minecraft server is still running: `docker rm -f craftctl-mc`, then try again                                                           |
-| Port 25565 is already in use                                      | Set `MC_HOST_PORT=25566` in `.env`, run `docker compose up -d agent`, and join `localhost:25566`                                            |
+| Problem                                                                    | Fix                                                                                                                                                              |
+| -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `docker compose` says `Set DISCORD_TOKEN in .env`                          | `.env` is missing or not saved next to `compose.yaml`                                                                                                            |
+| control-plane logs `Discord rejected DISCORD_TOKEN` or `401: Unauthorized` | The token is wrong or was reset. Copy a fresh one from **Bot → Reset Token** (not OAuth2 → Client Secret) into `.env`, then `docker compose up -d control-plane` |
+| Slash commands don't appear                                                | Check `DISCORD_DEV_GUILD_ID`, and that the invite URL included `applications.commands`. Restart Discord                                                          |
+| `/setup status` says the agent is offline                                  | `docker compose logs agent`. "Not paired yet" means `PAIR_CODE` is empty; "invalid, expired or already used" means run `/setup start` again                      |
+| `/server start` says the server stopped while starting                     | Run `/server logs`. Out of memory is common: lower it with `/config memory 2`, or give Docker Desktop more memory                                                |
+| `docker compose down` fails with "network … has active endpoints"          | The Minecraft server is still running: `docker rm -f craftctl-mc`, then try again                                                                                |
+| Port 25565 is already in use                                               | Set `MC_HOST_PORT=25566` in `.env`, run `docker compose up -d agent`, and join `localhost:25566`                                                                 |
