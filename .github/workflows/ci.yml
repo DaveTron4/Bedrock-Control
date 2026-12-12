@@ -21,7 +21,7 @@ jobs:
     name: Lint, typecheck, test, build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v5
         with:
@@ -44,7 +44,7 @@ jobs:
       matrix:
         target: [agent, control-plane]
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: docker/setup-buildx-action@v3
       - name: Build ${{ matrix.target }} (not pushed)
         uses: docker/build-push-action@v6
@@ -61,7 +61,7 @@ jobs:
     container:
       image: semgrep/semgrep:1.186.0
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Scan for security issues
         run: >-
           semgrep scan
@@ -73,5 +73,5 @@ jobs:
     name: Lint GitHub workflows
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: raven-actions/actionlint@v2
