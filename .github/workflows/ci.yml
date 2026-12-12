@@ -55,6 +55,20 @@ jobs:
         working-directory: legacy/lambda/janitor
         run: npm ci --no-audit --no-fund && npx tsc --noEmit && npm run build
 
+  security:
+    name: Security scan (Semgrep)
+    runs-on: ubuntu-latest
+    container:
+      image: semgrep/semgrep:1.186.0
+    steps:
+      - uses: actions/checkout@v5
+      - name: Scan for security issues
+        run: >-
+          semgrep scan
+          --config p/typescript --config p/javascript --config p/nodejsscan
+          --exclude legacy --exclude '**/*.test.ts'
+          --metrics off --error
+
   workflows:
     name: Lint GitHub workflows
     runs-on: ubuntu-latest

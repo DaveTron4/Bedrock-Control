@@ -2,13 +2,14 @@
 set -euo pipefail
 
 # Configuration
-REPO_DIR="$HOME/Bedrock-Control"
+INSTANCE_USER="ubuntu"
+# Not $HOME: under sudo on Ubuntu that is /root, which would clone a second copy
+REPO_DIR="${REPO_DIR:-/home/$INSTANCE_USER/Bedrock-Control}"
 GIT_REPO="https://github.com/DaveTron4/Bedrock-Control.git"
 S3_BUCKET="${S3_BUCKET:-bedrock-control-s3-bucket}"
 WORLD_KEY="world.tar.gz"
 DATA_DIR="/opt/minecraft"
 MC_IMAGE="local-forge:latest"
-INSTANCE_USER="ubuntu"
 
 echo "[*] Starting Minecraft Docker Bootstrap"
 
@@ -32,9 +33,12 @@ echo "[*] Creating $DATA_DIR..."
 mkdir -p $DATA_DIR
 chown $INSTANCE_USER:$INSTANCE_USER $DATA_DIR
 
-# Attempt to download world from S3 (optional; fail gracefully if not present)
-echo "[*] Checking for existing world in S3..."
-if aws s3 ls s3://$S3_BUCKET/$WORLD_KEY >/dev/null 2>&1; then
+# Restore the world from S3 only on a fresh machine. Never overwrite a world
+# that already exists on disk: the S3 copy may be older than the live one.
+echo "[*] Checking for existing world..."
+if [ -d "$DATA_DIR/world" ]; then
+  echo "[*] World already present at $DATA_DIR/world; skipping S3 restore."
+elif aws s3 ls s3://$S3_BUCKET/$WORLD_KEY >/dev/null 2>&1; then
   echo "[*] Downloading world from S3..."
   aws s3 cp s3://$S3_BUCKET/$WORLD_KEY /tmp/world.tar.gz
   tar -xzf /tmp/world.tar.gz -C $DATA_DIR
