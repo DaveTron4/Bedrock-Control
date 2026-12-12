@@ -61,12 +61,24 @@ export const ResultMessageSchema = z.object({
   error: z.string().optional(),
 });
 
+export const EVENT_KINDS = ['idle_warning', 'idle_stop', 'crashed', 'backup_done'] as const;
+export type EventKind = (typeof EVENT_KINDS)[number];
+
+/** Something the server's Discord channel should hear about. */
+export const EventMessageSchema = z.object({
+  type: z.literal('event'),
+  id: messageId,
+  kind: z.enum(EVENT_KINDS),
+  message: z.string().max(1000),
+});
+
 export const AgentMessageSchema = z.discriminatedUnion('type', [
   HelloMessageSchema,
   HeartbeatMessageSchema,
   StateMessageSchema,
   PlayersMessageSchema,
   ResultMessageSchema,
+  EventMessageSchema,
 ]);
 export type AgentMessage = z.infer<typeof AgentMessageSchema>;
 
@@ -91,11 +103,22 @@ export const CommandMessageSchema = z.discriminatedUnion('type', [
     type: z.literal('apply_config'),
     id: messageId,
     configVersion: z.number().int().nonnegative(),
+    eulaAccepted: z.boolean(),
     // Validated by @craftctl/config on the agent side
     config: z.unknown(),
   }),
 ]);
 export type CommandMessage = z.infer<typeof CommandMessageSchema>;
+export type ResultMessage = z.infer<typeof ResultMessageSchema>;
+export type EventMessage = z.infer<typeof EventMessageSchema>;
+export type HelloMessage = z.infer<typeof HelloMessageSchema>;
+
+/** A command as callers build it; the hub assigns the id. */
+export type CommandRequest = CommandMessage extends infer C
+  ? C extends { id: string }
+    ? Omit<C, 'id'>
+    : never
+  : never;
 
 export type ParseResult<T> = { ok: true; message: T } | { ok: false; error: string };
 

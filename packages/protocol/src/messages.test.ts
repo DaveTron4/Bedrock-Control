@@ -62,6 +62,20 @@ describe('parseAgentMessage', () => {
     expect(result.ok).toBe(false);
   });
 
+  it('parses an event', () => {
+    const result = parseAgentMessage(
+      JSON.stringify({ type: 'event', id: 'e1', kind: 'idle_stop', message: 'Stopped' }),
+    );
+    expect(result.ok).toBe(true);
+  });
+
+  it('rejects an unknown event kind', () => {
+    const result = parseAgentMessage(
+      JSON.stringify({ type: 'event', id: 'e1', kind: 'party', message: '' }),
+    );
+    expect(result.ok).toBe(false);
+  });
+
   it('rejects negative player counts', () => {
     const result = parseAgentMessage(
       JSON.stringify({ type: 'players', id: 'x', online: -1, max: 10, names: [] }),
@@ -74,6 +88,12 @@ describe('parseCommandMessage', () => {
   it('parses a stop command', () => {
     const result = parseCommandMessage(JSON.stringify({ type: 'stop', id: 'c1', warnSeconds: 30 }));
     expect(result).toEqual({ ok: true, message: { type: 'stop', id: 'c1', warnSeconds: 30 } });
+  });
+
+  it('requires apply_config to say whether the EULA is accepted', () => {
+    const base = { type: 'apply_config', id: 'c4', configVersion: 1, config: {} };
+    expect(parseCommandMessage(JSON.stringify(base)).ok).toBe(false);
+    expect(parseCommandMessage(JSON.stringify({ ...base, eulaAccepted: true })).ok).toBe(true);
   });
 
   it('rejects an rcon command that is too long', () => {

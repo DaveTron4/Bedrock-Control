@@ -20,7 +20,12 @@ const RENDERERS: { [K in ManagedKey]: (value: ServerConfig[K]) => Record<string,
   gamemode: (v) => ({ MODE: v }),
   pvp: (v) => ({ PVP: String(v) }),
   memoryGb: (v) => ({ MEMORY: `${v}G` }),
-  whitelistEnabled: (v) => ({ ENABLE_WHITELIST: String(v) }),
+  // ENFORCE kicks players who are removed from the whitelist while online
+  whitelistEnabled: (v) => ({ ENABLE_WHITELIST: String(v), ENFORCE_WHITELIST: String(v) }),
+  // SYNCHRONIZE makes the server's whitelist.json/ops.json match this list exactly
+  whitelist: (v) =>
+    v.length > 0 ? { WHITELIST: v.join(','), EXISTING_WHITELIST_FILE: 'SYNCHRONIZE' } : {},
+  ops: (v) => (v.length > 0 ? { OPS: v.join(','), EXISTING_OPS_FILE: 'SYNCHRONIZE' } : {}),
 };
 
 export interface RenderOptions {

@@ -18,24 +18,29 @@ This page describes protocol **v1**. The schemas live in [`packages/protocol/src
 
 ## Messages: agent → control plane
 
-| type        | Fields                                                                 | When                                  |
-| ----------- | ---------------------------------------------------------------------- | ------------------------------------- |
-| `hello`     | `protocolVersion`, `agentVersion`, `capabilities[]`, `publicIp?`       | Right after connecting                |
-| `heartbeat` | —                                                                      | Every 20 seconds                      |
-| `state`     | `state` (`stopped` / `starting` / `ready` / `stopping` / `backing_up`) | On every state change                 |
-| `players`   | `online`, `max`, `names[]`                                             | Every poll in which the count changed |
-| `result`    | `ok`, `output?`, `error?`                                              | Answer to a command                   |
+| type        | Fields                                                                       | When                                  |
+| ----------- | ---------------------------------------------------------------------------- | ------------------------------------- |
+| `hello`     | `protocolVersion`, `agentVersion`, `capabilities[]`, `publicIp?`             | Right after connecting                |
+| `heartbeat` | —                                                                            | Every 20 seconds                      |
+| `state`     | `state` (`stopped` / `starting` / `ready` / `stopping` / `backing_up`)       | On every state change                 |
+| `players`   | `online`, `max`, `names[]`                                                   | Every poll in which the count changed |
+| `result`    | `ok`, `output?`, `error?`                                                    | Answer to a command                   |
+| `event`     | `kind` (`idle_warning` / `idle_stop` / `crashed` / `backup_done`), `message` | Something to post in Discord          |
 
 ## Messages: control plane → agent
 
-| type           | Fields                    | Effect                                                              |
-| -------------- | ------------------------- | ------------------------------------------------------------------- |
-| `apply_config` | `configVersion`, `config` | Store and render config. Takes effect now or on next start          |
-| `start`        | —                         | Create or start the Minecraft container                             |
-| `stop`         | `warnSeconds` (0–300)     | Warn, `save-all flush`, stop, back up                               |
-| `restart`      | —                         | Stop and start, applying pending config                             |
-| `backup`       | —                         | Back up now, without stopping                                       |
-| `rcon`         | `command` (≤256 chars)    | Run a console command. The control plane checks the blocklist first |
-| `logs_tail`    | `lines` (1–500)           | Return the last N log lines in `result.output`                      |
+| type           | Fields                                    | Effect                                                              |
+| -------------- | ----------------------------------------- | ------------------------------------------------------------------- |
+| `apply_config` | `configVersion`, `config`, `eulaAccepted` | Store and render config. Takes effect now or on next start          |
+| `start`        | —                                         | Create or start the Minecraft container                             |
+| `stop`         | `warnSeconds` (0–300)                     | Warn, `save-all flush`, stop, back up                               |
+| `restart`      | —                                         | Stop and start, applying pending config                             |
+| `backup`       | —                                         | Back up now, without stopping                                       |
+| `rcon`         | `command` (≤256 chars)                    | Run a console command. The control plane checks the blocklist first |
+| `logs_tail`    | `lines` (1–500)                           | Return the last N log lines in `result.output`                      |
 
-Planned for later versions: `restore`, `upgrade` and `idle_warning`. They'll be added as optional message types.
+Planned for later versions: `restore` and `upgrade`. They'll be added as optional message types.
+
+## Pairing
+
+Pairing is plain HTTP, not WebSocket. The agent sends `POST /pair` with `{ "code": "ABCD-EFGH", "agentVersion": "…" }` and receives `{ "token": "…" }`. Codes are single-use and expire after 15 minutes. The control plane stores only SHA-256 hashes of codes and tokens.
