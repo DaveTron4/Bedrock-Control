@@ -1,9 +1,9 @@
 import type { Repository } from '@craftctl/db';
 import type { EventKind, EventMessage } from '@craftctl/protocol';
 
-/** Sends a message to a Discord channel. */
+/** Posts plain text to a Discord channel, with mentions disabled. */
 export interface Notifier {
-  send(channelId: string, text: string): Promise<void>;
+  notify(channelId: string, text: string): Promise<void>;
 }
 
 const ICON: Record<EventKind, string> = {
@@ -13,6 +13,19 @@ const ICON: Record<EventKind, string> = {
   backup_done: '💾',
 };
 
+/**
+ * Agent text is untrusted: a compromised host must not be able to ping
+ * @everyone or inject formatting. Neutralise mentions and escape markdown.
+ */
+export function formatEventText(event: EventMessage): string {
+  const safe = event.message
+    .replace(/[\\*_~`|>[\]()#-]/g, '\\$&')
+    .replace(/@/g, '@​')
+    .replace(/<(?=[@#:&!])/g, '<​')
+    .slice(0, 1500);
+  return `${ICON[event.kind]} ${safe}`;
+}
+
 /** Route agent events to the guild's notification channel. */
 export function createEventHandler(repo: Repository, notifier: Notifier) {
   return async (hostId: string, event: EventMessage): Promise<boolean> => {
@@ -20,7 +33,7 @@ export function createEventHandler(repo: Repository, notifier: Notifier) {
     if (!server) return false;
     const channelId = await repo.getNotificationChannel(server.guildId);
     if (!channelId) return false;
-    await notifier.send(channelId, `${ICON[event.kind]} ${event.message}`);
+    await notifier.notify(channelId, formatEventText(event));
     return true;
   };
 }

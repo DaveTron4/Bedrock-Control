@@ -21,7 +21,7 @@ async function main(): Promise<void> {
   // The Discord client starts after the hub, so notifications go through a late-bound notifier
   let discordNotifier: Notifier | null = null;
   const notifier: Notifier = {
-    send: (channelId, text) => discordNotifier?.send(channelId, text) ?? Promise.resolve(),
+    notify: (channelId, text) => discordNotifier?.notify(channelId, text) ?? Promise.resolve(),
   };
 
   const cp = await createControlPlane({

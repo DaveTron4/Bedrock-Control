@@ -157,9 +157,10 @@ export async function startDiscordBot(options: {
   await client.login(options.token);
 
   const notifier: Notifier = {
-    async send(channelId, text) {
+    async notify(channelId, text) {
       const channel = await client.channels.fetch(channelId);
-      if (channel?.isSendable()) await channel.send(text);
+      if (channel?.isSendable())
+        await channel.send({ content: text, allowedMentions: { parse: [] } });
     },
   };
   return { client, notifier };

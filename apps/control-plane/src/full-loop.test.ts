@@ -35,7 +35,7 @@ let cp: ControlPlane;
 let baseUrl: string;
 let rcon: FakeRconServer | undefined;
 let connection: AgentConnection | undefined;
-const send = vi.fn<Notifier['send']>(() => Promise.resolve());
+const notify = vi.fn<Notifier['notify']>(() => Promise.resolve());
 
 beforeEach(async () => {
   dir = await mkdtemp(join(tmpdir(), 'craftctl-loop-'));
@@ -44,7 +44,7 @@ beforeEach(async () => {
   repo = new Repository(database.db);
   cp = await createControlPlane({
     repo,
-    notifier: { send },
+    notifier: { notify },
     log: () => undefined,
     agentControlPlaneUrl: 'http://control-plane:8080',
     connectAddress: 'localhost',
@@ -146,9 +146,9 @@ describe('full loop', () => {
     expect(controller.state).toBe('stopped');
     expect(runtime.running).toBe(false);
     await expect
-      .poll(() => send.mock.calls.map(([, text]) => text))
+      .poll(() => notify.mock.calls.map(([, text]) => text))
       .toContainEqual(expect.stringContaining('💤 Stopped the server after 30 minutes'));
-    expect(send.mock.calls[0]?.[0]).toBe('chan-1');
+    expect(notify.mock.calls[0]?.[0]).toBe('chan-1');
     await expect.poll(async () => (await repo.getServer(GUILD))?.state).toBe('stopped');
   });
 });
