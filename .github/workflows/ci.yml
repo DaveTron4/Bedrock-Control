@@ -45,6 +45,9 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
+          # setup-node v5 auto-caches for the root packageManager (pnpm), which
+          # this npm-only job doesn't install
+          package-manager-cache: false
       - name: Typecheck legacy bot
         working-directory: legacy/bot
         run: npm install --no-audit --no-fund && npx tsc --noEmit
