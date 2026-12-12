@@ -4,19 +4,19 @@
 
 export const Logger = {
   info: (message: string, data?: unknown) => {
-    console.log(`[INFO] ${message}`, data ?? '');
+    console.log('[INFO] %s', message, data ?? '');
   },
 
   error: (message: string, error?: unknown) => {
-    console.error(`[ERROR] ${message}`, error ?? '');
+    console.error('[ERROR] %s', message, error ?? '');
   },
 
   warn: (message: string, data?: unknown) => {
-    console.warn(`[WARN] ${message}`, data ?? '');
+    console.warn('[WARN] %s', message, data ?? '');
   },
 
   success: (message: string, data?: unknown) => {
-    console.log(`[✅] ${message}`, data ?? '');
+    console.log('[✅] %s', message, data ?? '');
   },
 };
 
