@@ -5,7 +5,7 @@
 1. Create a branch from `main` (`feat/…`, `fix/…`, `docs/…`).
 2. Make the change, with tests. Run `pnpm check` until it passes.
 3. Open a PR. The title must follow [Conventional Commits](https://www.conventionalcommits.org/) (for example `feat(agent): idle shutdown`). Fill in the template.
-4. CI must pass before merging: lint, format, typecheck, tests (80% coverage), build, legacy build, Semgrep security scan, workflow lint, PR title.
+4. CI must pass before merging: lint, format, typecheck, tests (80% coverage), build, Docker images build, Semgrep security scan, workflow lint, PR title.
 5. Squash-merge. The PR title becomes the commit message, and release-please uses it for the changelog.
 
 ## Releases
@@ -23,7 +23,7 @@ Branch protection on a **private** repo needs GitHub Pro (free with the GitHub S
    - **Restrict deletions** and **Block force pushes**.
    - **Require linear history**.
    - **Require a pull request before merging**, with 0 approvals and squash as the only merge method.
-   - **Require status checks to pass**, up to date with the base branch: **Lint, typecheck, test, build**, **Legacy (class project) still builds**, **Security scan (Semgrep)**, **Lint GitHub workflows**, **Conventional Commits title**.
+   - **Require status checks to pass**, up to date with the base branch: **Lint, typecheck, test, build**, **Docker images build**, **Security scan (Semgrep)**, **Lint GitHub workflows**, **Conventional Commits title**.
 
 ## Design docs
 

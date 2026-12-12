@@ -37,24 +37,6 @@ jobs:
         if: always()
         run: node .github/scripts/coverage-summary.mjs >> "$GITHUB_STEP_SUMMARY"
 
-  legacy:
-    name: Legacy (class project) still builds
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version-file: .nvmrc
-          # setup-node v5 auto-caches for the root packageManager (pnpm), which
-          # this npm-only job doesn't install
-          package-manager-cache: false
-      - name: Typecheck legacy bot
-        working-directory: legacy/bot
-        run: npm install --no-audit --no-fund && npx tsc --noEmit
-      - name: Typecheck and build legacy janitor
-        working-directory: legacy/lambda/janitor
-        run: npm ci --no-audit --no-fund && npx tsc --noEmit && npm run build
-
   security:
     name: Security scan (Semgrep)
     runs-on: ubuntu-latest
@@ -66,7 +48,7 @@ jobs:
         run: >-
           semgrep scan
           --config p/typescript --config p/javascript --config p/nodejsscan
-          --exclude legacy --exclude '**/*.test.ts'
+          --exclude '**/*.test.ts'
           --metrics off --error
 
   workflows:

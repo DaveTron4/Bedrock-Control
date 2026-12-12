@@ -160,7 +160,7 @@ Node 22 LTS, strict TypeScript, pnpm workspaces with Turborepo, discord.js v14, 
 | M0  | Foundation: monorepo, CI, docs, ADRs, legacy moved                                                                       | CI passes on a PR; legacy still builds                                     |
 | M1  | Agent and config: renderer, protocol, Docker/RCON/idle/backup, dev compose stack                                         | Agent runs Minecraft locally from a config file; idle stop and backup work |
 | M2  | Control plane core: DB, hub, pairing, self-managed provider, `/setup`, `/server`, `/permissions`, `/settings`, audit log | Friend group plays through the staging bot on a self-managed agent         |
-| M3  | AWS: adapter, CloudFormation, DNS, onboarding docs; retire `legacy/`                                                     | One-click AWS setup works end to end in a fresh account                    |
+| M3  | AWS: adapter, CloudFormation, DNS, onboarding docs                                                                       | One-click AWS setup works end to end in a fresh account                    |
 | M4  | Full config: `/config`, `/mods`, `/modpack`, `/world`, `/backup`, `/players`                                             | All MVP commands are tested                                                |
 | M5  | Beta hardening: metrics, error reporting, rate limits, runbooks, terms and privacy policy, private beta                  | 5–10 groups, 2 weeks, no data loss                                         |
 | M6  | Monetization: free/Pro gate, payments, `/billing`                                                                        | First paid subscription                                                    |

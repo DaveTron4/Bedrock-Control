@@ -9,9 +9,8 @@
 
 </div>
 
-> `craftctl` is a working name. This project grew out of
-> [Bedrock Control](legacy/README.md), a class project that still runs from `legacy/`
-> while the platform is rebuilt here.
+> `craftctl` is a working name. It grew out of _Bedrock Control_, a class project; that original
+> code is in the git history before the `legacy/` folder was removed.
 
 ## What it does
 
@@ -32,7 +31,6 @@
 | `packages/db`         | Postgres schema and migrations                                                                                     |
 | `packages/test-utils` | Fake RCON server and other test helpers                                                                            |
 | `docs/`               | [Architecture](docs/architecture.md), [commands](docs/commands.md), [protocol](docs/protocol.md), [ADRs](docs/adr) |
-| `legacy/`             | The original class project (still deployed)                                                                        |
 
 ## Development
 

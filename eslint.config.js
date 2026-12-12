@@ -5,7 +5,7 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['legacy/**', '**/dist/**', '**/coverage/**', '**/node_modules/**', '.turbo/**'],
+    ignores: ['**/dist/**', '**/coverage/**', '**/node_modules/**', '.turbo/**'],
   },
   {
     files: ['**/*.{js,mjs,cjs}'],

@@ -2,7 +2,7 @@
 
 ## Layout
 
-- pnpm + Turborepo monorepo. Apps in `apps/`, shared code in `packages/`. `legacy/` is the old class project: don't add features there, only fixes that keep the friends' server running.
+- pnpm + Turborepo monorepo. Apps in `apps/`, shared code in `packages/`.
 - Workspace packages are imported as `@craftctl/<name>`. Tests and typechecks resolve them to `src/` through the `source` export condition (and the alias in `vitest.config.ts`), so no build is needed.
 
 ## Commands (run from the repo root)
