@@ -43,6 +43,30 @@ describe('parseAgentMessage', () => {
     });
   });
 
+  it('accepts an optional join address in hello and rejects malformed ones', () => {
+    const base = {
+      type: 'hello',
+      id: 'm1',
+      protocolVersion: 1,
+      agentVersion: '0.1.0',
+      capabilities: [],
+    };
+    for (const joinAddress of ['friends.joinmc.link', 'mc.example.com:25565', '203.0.113.5']) {
+      expect(parseAgentMessage(JSON.stringify({ ...base, joinAddress })).ok).toBe(true);
+    }
+    for (const joinAddress of [
+      '',
+      'http://x.com',
+      'a b',
+      'x.com:0',
+      'x.com:65536',
+      '-x.com',
+      'x'.repeat(256),
+    ]) {
+      expect(parseAgentMessage(JSON.stringify({ ...base, joinAddress })).ok).toBe(false);
+    }
+  });
+
   it('parses a state update', () => {
     const result = parseAgentMessage(JSON.stringify({ type: 'state', id: 'm2', state: 'ready' }));
     expect(result.ok).toBe(true);

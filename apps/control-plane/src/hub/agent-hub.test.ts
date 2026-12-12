@@ -34,6 +34,15 @@ describe('AgentHub', () => {
     expect(onDisconnected).toHaveBeenCalledWith(HOST);
   });
 
+  it('keeps the join address per session', () => {
+    const { hub } = setup();
+    expect(hub.getJoinAddress(HOST)).toBeNull();
+    hub.connect(HOST, new FakeSink(), { joinAddress: 'friends.joinmc.link' });
+    expect(hub.getJoinAddress(HOST)).toBe('friends.joinmc.link');
+    hub.kick(HOST, 1000, 'bye');
+    expect(hub.getJoinAddress(HOST)).toBeNull();
+  });
+
   it('sends commands with ids and resolves on the matching result', async () => {
     const { hub, sink } = setup();
     const pending = hub.request(HOST, { type: 'stop', warnSeconds: 30 });

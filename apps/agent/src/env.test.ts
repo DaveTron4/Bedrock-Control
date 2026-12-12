@@ -13,6 +13,21 @@ describe('loadEnv', () => {
       BACKUP_KEEP: 5,
     });
     expect(env.PAIR_CODE).toBeUndefined();
+    expect(env.MC_PUBLIC_ADDRESS).toBeUndefined();
+  });
+
+  it('accepts a public join address and rejects junk', () => {
+    expect(loadEnv({ MC_PUBLIC_ADDRESS: ' friends.joinmc.link ' }).MC_PUBLIC_ADDRESS).toBe(
+      'friends.joinmc.link',
+    );
+    expect(loadEnv({ MC_PUBLIC_ADDRESS: '147.185.221.20:41234' }).MC_PUBLIC_ADDRESS).toBe(
+      '147.185.221.20:41234',
+    );
+    expect(loadEnv({ MC_PUBLIC_ADDRESS: '' }).MC_PUBLIC_ADDRESS).toBeUndefined();
+    expect(() => loadEnv({ MC_PUBLIC_ADDRESS: 'https://example.com/x' })).toThrow(
+      'MC_PUBLIC_ADDRESS',
+    );
+    expect(() => loadEnv({ MC_PUBLIC_ADDRESS: 'example.com:70000' })).toThrow('MC_PUBLIC_ADDRESS');
   });
 
   it('treats an empty PAIR_CODE as unset and parses numbers', () => {

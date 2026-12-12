@@ -1,5 +1,5 @@
 import type { CommandMessage, ServerState } from '@craftctl/protocol';
-import type { AgentHub, AgentSink } from './agent-hub.js';
+import type { AgentHub, AgentInfo, AgentSink } from './agent-hub.js';
 
 export type FakeAgentReply =
   { ok: true; output?: string } | { ok: false; error: string } | 'silent';
@@ -36,8 +36,8 @@ export class FakeAgent implements AgentSink {
     readonly hostId: string,
   ) {}
 
-  connect(): this {
-    this.hub.connect(this.hostId, this);
+  connect(info: AgentInfo = {}): this {
+    this.hub.connect(this.hostId, this, info);
     return this;
   }
 

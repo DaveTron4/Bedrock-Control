@@ -75,6 +75,7 @@ async function main(): Promise<void> {
     token,
     agentVersion: AGENT_VERSION,
     capabilities: ['backup', 'logs'],
+    joinAddress: env.MC_PUBLIC_ADDRESS,
     onCommand: (command) => controller.handle(command),
     onConnected: () => {
       controller.emitState();

@@ -47,8 +47,14 @@ interface StateWaiter {
   timer: NodeJS.Timeout;
 }
 
+/** What the agent said about itself in hello. */
+export interface AgentInfo {
+  joinAddress?: string | undefined;
+}
+
 interface Session {
   sink: AgentSink;
+  joinAddress: string | null;
   lastSeenMs: number;
   state: ServerState | null;
   players: PlayersSnapshot | null;
@@ -81,7 +87,7 @@ export class AgentHub {
   }
 
   /** Register a freshly authenticated agent. Replaces (and closes) an older session. */
-  connect(hostId: string, sink: AgentSink): void {
+  connect(hostId: string, sink: AgentSink, info: AgentInfo = {}): void {
     const existing = this.sessions.get(hostId);
     if (existing) {
       this.drop(hostId, existing, new AgentOfflineError());
@@ -89,6 +95,7 @@ export class AgentHub {
     }
     this.sessions.set(hostId, {
       sink,
+      joinAddress: info.joinAddress ?? null,
       lastSeenMs: this.now(),
       state: null,
       players: null,
@@ -120,6 +127,11 @@ export class AgentHub {
   /** Last reported state, or null when offline or not reported yet. */
   getState(hostId: string): ServerState | null {
     return this.sessions.get(hostId)?.state ?? null;
+  }
+
+  /** The address the host's agent reported for players, or null if none/offline. */
+  getJoinAddress(hostId: string): string | null {
+    return this.sessions.get(hostId)?.joinAddress ?? null;
   }
 
   getPlayers(hostId: string): PlayersSnapshot | null {

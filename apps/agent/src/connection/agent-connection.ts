@@ -21,6 +21,8 @@ export interface AgentConnectionOptions {
   token: string;
   agentVersion: string;
   capabilities?: string[];
+  /** Sent in hello so Discord can show friends where to connect. */
+  joinAddress?: string | undefined;
   onCommand: (command: CommandMessage) => Promise<string>;
   /** Called after each successful connect and hello. */
   onConnected?: () => void;
@@ -101,6 +103,7 @@ export class AgentConnection {
         protocolVersion: PROTOCOL_VERSION,
         agentVersion: this.options.agentVersion,
         capabilities: this.options.capabilities ?? [],
+        ...(this.options.joinAddress ? { joinAddress: this.options.joinAddress } : {}),
       });
       this.heartbeat = setInterval(() => {
         this.write({ type: 'heartbeat', id: randomUUID() });

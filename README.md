@@ -36,6 +36,11 @@
 
 Run the whole thing on your own computer with Docker Desktop: [docs/local-dev.md](docs/local-dev.md).
 
+Run it for real with friends:
+
+- The bot, always on, on a Raspberry Pi: [docs/deploy-pi.md](docs/deploy-pi.md).
+- Minecraft on any machine (laptop, PC or the Pi), with friends joining through playit.gg: [docs/agent-host.md](docs/agent-host.md).
+
 ## Development
 
 Requires Node 22 and pnpm (`corepack enable`).

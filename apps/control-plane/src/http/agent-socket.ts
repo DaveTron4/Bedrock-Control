@@ -91,7 +91,7 @@ export function handleAgentSocket(
         protocolVersion: message.protocolVersion,
       });
       log(`Host ${agent.hostId} connected (agent ${message.agentVersion})`);
-      hub.connect(agent.hostId, sink);
+      hub.connect(agent.hostId, sink, { joinAddress: message.joinAddress });
       return;
     }
 

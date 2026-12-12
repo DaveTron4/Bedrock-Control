@@ -12,6 +12,8 @@
 
 release-please keeps a **release PR** open with the next version and changelog. Merging it creates the `vX.Y.Z` tag and GitHub release. `feat:` bumps the minor version, `fix:` bumps the patch version, and `feat!:` or `BREAKING CHANGE:` marks a breaking change (a minor bump while we're below 1.0).
 
+Every push to `main` also publishes both images for `linux/amd64` and `linux/arm64` to GHCR (`ghcr.io/davetron4/craftctl-agent` and `craftctl-control-plane`), tagged `edge` and `sha-<short>`. The push that cuts a release adds `<version>` and `stable`. See `.github/workflows/release.yml`. PRs only build the amd64 images, without pushing.
+
 ## GitHub settings (repo owner)
 
 Branch protection on a **private** repo needs GitHub Pro (free with the GitHub Student Developer Pack).

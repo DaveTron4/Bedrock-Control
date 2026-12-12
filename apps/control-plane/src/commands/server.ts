@@ -13,7 +13,7 @@ async function waitAndReport(ctx: CommandContext, services: Services, hostId: st
           {
             color: COLORS.ok,
             title: 'The server is ready',
-            description: `Join in Minecraft at **${services.connectAddress}**`,
+            description: `Join in Minecraft at **${services.servers.joinAddress(hostId) ?? services.connectAddress}**`,
           },
         ],
       });
@@ -99,7 +99,7 @@ async function status(ctx: CommandContext, services: Services) {
   ];
   if (s.state === 'ready') {
     fields.push(
-      { name: 'Address', value: services.connectAddress, inline: true },
+      { name: 'Address', value: s.joinAddress ?? services.connectAddress, inline: true },
       {
         name: 'Players',
         value: s.players ? `${s.players.online}/${s.players.max}` : 'checking…',

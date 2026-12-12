@@ -29,7 +29,7 @@ The milestone column shows when each command ships. ✅ marks commands that are 
 
 | Command                    | Level | Behaviour                                                                                                                          | Milestone |
 | -------------------------- | ----- | ---------------------------------------------------------------------------------------------------------------------------------- | --------- |
-| `/server start` ✅         | P     | Live progress embed. Shows the address once the server is ready                                                                    | M2        |
+| `/server start` ✅         | P     | Live progress embed. Shows the host's join address once the server is ready                                                        | M2        |
 | `/server stop` ✅          | O     | 30-second warning, save, backup, power off                                                                                         | M2        |
 | `/server restart` ✅       | O     | Applies pending config                                                                                                             | M2        |
 | `/server status` ✅        | P     | State, address, version and loader, players online, idle timer, uptime this month                                                  | M2        |

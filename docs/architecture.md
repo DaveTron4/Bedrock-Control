@@ -147,15 +147,15 @@ Node 22 LTS, strict TypeScript, pnpm workspaces with Turborepo, discord.js v14, 
 
 ## Environments
 
-| Env        | Control plane                                    | Discord app                           | Images                                    |
-| ---------- | ------------------------------------------------ | ------------------------------------- | ----------------------------------------- |
-| Local      | `compose.yaml`, see [local-dev.md](local-dev.md) | your personal test app                | built locally                             |
-| Staging    | Raspberry Pi, Watchtower pulls `:edge`           | `craftctl-dev`, guild-scoped commands | `:edge` on each merge to `main`           |
-| Production | ~$5 VM, deploy needs manual approval             | production app, global commands       | `:vX.Y.Z` / `:stable` from release-please |
+| Env        | Control plane                                                                                           | Discord app                           | Images                                          |
+| ---------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------- | ----------------------------------------------- |
+| Local      | `compose.yaml`, see [local-dev.md](local-dev.md)                                                        | your personal test app                | built locally                                   |
+| Staging    | Raspberry Pi, `deploy/control-plane` + cron `update.sh` pulls `:edge`, see [deploy-pi.md](deploy-pi.md) | `craftctl-dev`, guild-scoped commands | `:edge` on each merge to `main` (amd64 + arm64) |
+| Production | ~$5 VM, deploy needs manual approval                                                                    | production app, global commands       | `:vX.Y.Z` / `:stable` from release-please       |
 
 ## Milestones
 
-✅ done · 🟡 in progress. The local slice of M1 and M2 runs end to end on one machine ([local-dev.md](local-dev.md)); M2 is done once a friend group has played through the staging bot.
+✅ done · 🟡 in progress. The local slice of M1 and M2 runs end to end on one machine ([local-dev.md](local-dev.md)); The staging setup (bot on a Raspberry Pi, agent on any machine, players through playit.gg) is in [deploy-pi.md](deploy-pi.md) and [agent-host.md](agent-host.md). M2 is done once a friend group has played through the staging bot.
 
 | #   | Milestone                                                                                                                   | Done when                                                                  |
 | --- | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
