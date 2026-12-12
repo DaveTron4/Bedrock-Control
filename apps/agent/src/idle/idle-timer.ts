@@ -56,6 +56,10 @@ export class IdleTimer {
     return { type: 'none' };
   }
 
+  get timeoutMinutes(): number {
+    return this.options.timeoutMinutes;
+  }
+
   reset(): void {
     this.idleSinceMs = null;
     this.warned = false;

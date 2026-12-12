@@ -25,7 +25,14 @@ export default defineConfig({
       provider: 'v8',
       include: ['{apps,packages}/*/src/**/*.ts'],
       // Entry points and type-only modules are exercised by integration/e2e tests
-      exclude: ['**/*.test.ts', '**/src/index.ts', '**/src/main.ts', '**/types.ts'],
+      exclude: [
+        '**/*.test.ts',
+        '**/src/index.ts',
+        '**/src/main.ts',
+        '**/types.ts',
+        // Thin I/O adapters over Docker or Discord; they need the real service
+        '**/*.adapter.ts',
+      ],
       thresholds: { lines: 80, functions: 80, branches: 80, statements: 80 },
       reporter: ['text', 'json-summary', 'lcov'],
     },
