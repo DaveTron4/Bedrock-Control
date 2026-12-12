@@ -30,15 +30,15 @@ echo "✅ Repository updated"
 # Step 2: Update symlinks to scripts
 echo ""
 echo "[2] 🔗 Updating symlinks for backup/restore scripts..."
-ln -sf $REPO_DIR/infra/scripts/backup_and_upload.sh $DATA_DIR/backup_and_upload.sh
-ln -sf $REPO_DIR/infra/scripts/restore_from_s3.sh $DATA_DIR/restore_from_s3.sh
-chmod +x $REPO_DIR/infra/scripts/*.sh
+ln -sf $REPO_DIR/legacy/infra/scripts/backup_and_upload.sh $DATA_DIR/backup_and_upload.sh
+ln -sf $REPO_DIR/legacy/infra/scripts/restore_from_s3.sh $DATA_DIR/restore_from_s3.sh
+chmod +x $REPO_DIR/legacy/infra/scripts/*.sh
 echo "✅ Symlinks updated"
 
 # Step 3: Update systemd service
 echo ""
 echo "[3] ⚙️ Updating systemd service..."
-$SUDO cp $REPO_DIR/infra/minecraft-docker.service /etc/systemd/system/
+$SUDO cp $REPO_DIR/legacy/infra/minecraft-docker.service /etc/systemd/system/
 $SUDO systemctl daemon-reload
 echo "✅ Systemd service updated"
 
@@ -48,7 +48,7 @@ read -p "[4] 🐳 Rebuild Docker image? (y/n) " -n 1 -r
 echo
 if [[ $REPLY =~ ^[Yy]$ ]]; then
   echo "Copying Dockerfile to $DATA_DIR..."
-  $SUDO cp $REPO_DIR/infra/docker/Dockerfile $DATA_DIR/Dockerfile
+  $SUDO cp $REPO_DIR/legacy/infra/docker/Dockerfile $DATA_DIR/Dockerfile
   echo "Building Docker image from $DATA_DIR..."
   $SUDO docker build -t local-forge:latest $DATA_DIR
   echo "✅ Docker image rebuilt"

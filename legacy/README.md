@@ -1,7 +1,9 @@
+> **Legacy:** this is the original class-project implementation, kept running while the new platform is built in the repo root. See [../README.md](../README.md).
+
 <div align="center">
 
 <div style="display: flex; align-items: center; justify-content: center; gap: 20px; margin-bottom: 20px;">
-  <img src="./img/server-icon.jpg" alt="Bedrock Control Icon" style="width: 80px; height: 80px; border-radius: 16px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); transition: transform 0.3s ease;">
+  <img src="../img/server-icon.jpg" alt="Bedrock Control Icon" style="width: 80px; height: 80px; border-radius: 16px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); transition: transform 0.3s ease;">
   <h1 style="font-size: 2.5em; margin: 0; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">Bedrock Control</h1>
 </div>
 
@@ -18,7 +20,7 @@
 
 </div>
 
-![Bedrock Control Banner](img/firstpic.png)
+![Bedrock Control Banner](../img/firstpic.png)
 
 <div align="center">
 
@@ -254,7 +256,7 @@ Bedrock-Control/
 ```bash
 git push origin main              # Local: commit & push
 ssh ubuntu@13.223.23.242
-bash ~/Bedrock-Control/infra/deploy.sh  # EC2: one-command deploy
+bash ~/Bedrock-Control/legacy/infra/deploy.sh  # EC2: one-command deploy
 ```
 
 **See [DEPLOYMENT.md](infra/DEPLOYMENT.md) for detailed git workflow & troubleshooting**

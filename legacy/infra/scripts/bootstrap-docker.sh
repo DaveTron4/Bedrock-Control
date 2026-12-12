@@ -46,7 +46,7 @@ fi
 # Build the Docker image locally (from /opt/minecraft where server files are)
 echo "[*] Building Docker image: $MC_IMAGE..."
 echo "[*] Copying Dockerfile to $DATA_DIR..."
-cp $REPO_DIR/infra/docker/Dockerfile $DATA_DIR/Dockerfile
+cp $REPO_DIR/legacy/infra/docker/Dockerfile $DATA_DIR/Dockerfile
 
 if [ -f "$DATA_DIR/Dockerfile" ]; then
   echo "[*] Building from $DATA_DIR (where server files are located)..."
@@ -84,14 +84,14 @@ docker run -d --name mc-server \
 
 # Create systemd service (symlinked from repo)
 echo "[*] Setting up systemd service..."
-sudo cp $REPO_DIR/infra/minecraft-docker.service /etc/systemd/system/
+sudo cp $REPO_DIR/legacy/infra/minecraft-docker.service /etc/systemd/system/
 sudo systemctl daemon-reload
 
 # Create symlinks for scripts (so updates from git are automatic)
 echo "[*] Creating symlinks to repo scripts..."
-ln -sf $REPO_DIR/infra/scripts/backup_and_upload.sh $DATA_DIR/backup_and_upload.sh
-ln -sf $REPO_DIR/infra/scripts/restore_from_s3.sh $DATA_DIR/restore_from_s3.sh
-chmod +x $REPO_DIR/infra/scripts/*.sh
+ln -sf $REPO_DIR/legacy/infra/scripts/backup_and_upload.sh $DATA_DIR/backup_and_upload.sh
+ln -sf $REPO_DIR/legacy/infra/scripts/restore_from_s3.sh $DATA_DIR/restore_from_s3.sh
+chmod +x $REPO_DIR/legacy/infra/scripts/*.sh
 
 # Enable and start the service
 echo "[*] Enabling minecraft-docker service..."
@@ -112,7 +112,7 @@ echo ""
 echo "📝 Next steps:"
 echo "   - Check status: systemctl status minecraft-docker.service"
 echo "   - View logs: docker logs -f mc-server"
-echo "   - To update: cd $REPO_DIR && bash infra/deploy.sh"
+echo "   - To update: cd $REPO_DIR && bash legacy/infra/deploy.sh"
 echo ""
 echo "🎮 Players can join at: 13.223.23.242:25565"
 echo ""

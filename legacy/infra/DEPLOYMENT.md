@@ -279,7 +279,7 @@ git clone https://github.com/your-username/Bedrock-Control.git ~/Bedrock-Control
 
 # Symlinks are created automatically
 ls -la /opt/minecraft/backup_and_upload.sh
-# → /home/ubuntu/Bedrock-Control/infra/scripts/backup_and_upload.sh
+# → /home/ubuntu/Bedrock-Control/legacy/infra/scripts/backup_and_upload.sh
 ```
 
 ### Deployment Workflow (Repeatable)
@@ -300,7 +300,7 @@ git push origin main
 **Step 3: Deploy to EC2 with one command**
 ```bash
 ssh ubuntu@13.223.23.242
-bash ~/Bedrock-Control/infra/deploy.sh
+bash ~/Bedrock-Control/legacy/infra/deploy.sh
 ```
 
 The deploy script will:
@@ -334,7 +334,7 @@ git commit -m "Faster bot status updates"
 git push origin main
 
 # EC2: One command to deploy
-ssh ubuntu@13.223.23.242 "bash ~/Bedrock-Control/infra/deploy.sh"
+ssh ubuntu@13.223.23.242 "bash ~/Bedrock-Control/legacy/infra/deploy.sh"
 
 # Done! Bot now polls twice as fast
 ```
@@ -344,7 +344,7 @@ ssh ubuntu@13.223.23.242 "bash ~/Bedrock-Control/infra/deploy.sh"
 **Symlinks not working after git pull:**
 ```bash
 # Recreate symlinks manually
-ln -sf ~/Bedrock-Control/infra/scripts/*.sh /opt/minecraft/
+ln -sf ~/Bedrock-Control/legacy/infra/scripts/*.sh /opt/minecraft/
 ```
 
 **Changes not taking effect:**
