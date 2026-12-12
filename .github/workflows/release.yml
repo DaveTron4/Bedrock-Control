@@ -1,0 +1,22 @@
+name: Release
+
+# release-please keeps a "release PR" open with the next version and changelog,
+# built from Conventional Commit messages. Merging it tags the release.
+# Docker image publishing to GHCR is added in M1/M2 once the apps have images.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: googleapis/release-please-action@v4
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
