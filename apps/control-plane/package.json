@@ -4,6 +4,9 @@
   "private": true,
   "description": "Discord bot, agent WebSocket hub and core services.",
   "type": "module",
+  "files": [
+    "dist"
+  ],
   "exports": {
     ".": {
       "source": "./src/index.ts",

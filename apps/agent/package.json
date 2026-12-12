@@ -4,6 +4,9 @@
   "private": true,
   "description": "Runs on the customer host: manages the Minecraft container, idle shutdown and backups.",
   "type": "module",
+  "files": [
+    "dist"
+  ],
   "exports": {
     ".": {
       "source": "./src/index.ts",

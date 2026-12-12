@@ -14,41 +14,41 @@ Levels are resolved by `resolveLevel` in `apps/control-plane/src/core/permission
 
 ## Commands
 
-The milestone column shows when each command ships.
+The milestone column shows when each command ships. ✅ marks commands that are implemented.
 
 ### Setup and help
 
-| Command         | Level | Behaviour                                                                                                                                          | Milestone           |
-| --------------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
-| `/help`         | P     | Overview and links to docs                                                                                                                         | M2                  |
-| `/setup`        | A     | Wizard: **AWS** or **My own machine**. Returns a pairing code and instructions, or a CloudFormation link. Accepting the Minecraft EULA is required | M2 (self), M3 (AWS) |
-| `/setup status` | A     | Pairing and agent health                                                                                                                           | M2                  |
-| `/setup reset`  | A     | Unlink the host, with a confirmation button                                                                                                        | M2                  |
+| Command            | Level | Behaviour                                                                                                                                                  | Milestone           |
+| ------------------ | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| `/help` ✅         | P     | Overview and links to docs                                                                                                                                 | M2                  |
+| `/setup start` ✅  | A     | Accept the Minecraft EULA, then get a one-time pairing code for **your own machine** (AWS with a CloudFormation link in M3). Sets the notification channel | M2 (self), M3 (AWS) |
+| `/setup status` ✅ | A     | Pairing and agent health                                                                                                                                   | M2                  |
+| `/setup reset`     | A     | Unlink the host, with a confirmation button                                                                                                                | M2                  |
 
 ### Server lifecycle
 
-| Command                 | Level | Behaviour                                                                                                                          | Milestone |
-| ----------------------- | ----- | ---------------------------------------------------------------------------------------------------------------------------------- | --------- |
-| `/server start`         | P     | Live progress embed. Shows the address once the server is ready                                                                    | M2        |
-| `/server stop`          | O     | 30-second warning, save, backup, power off                                                                                         | M2        |
-| `/server restart`       | O     | Applies pending config                                                                                                             | M2        |
-| `/server status`        | P     | State, address, version and loader, players online, idle timer, uptime this month                                                  | M2        |
-| `/server command <cmd>` | A     | Raw console command. Blocklist (`stop`, `op`, `deop`, including `execute … run` forms), output truncated, written to the audit log | M2        |
-| `/server logs [lines]`  | A     | Last N log lines, sent as a file                                                                                                   | M2        |
+| Command                    | Level | Behaviour                                                                                                                          | Milestone |
+| -------------------------- | ----- | ---------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| `/server start` ✅         | P     | Live progress embed. Shows the address once the server is ready                                                                    | M2        |
+| `/server stop` ✅          | O     | 30-second warning, save, backup, power off                                                                                         | M2        |
+| `/server restart` ✅       | O     | Applies pending config                                                                                                             | M2        |
+| `/server status` ✅        | P     | State, address, version and loader, players online, idle timer, uptime this month                                                  | M2        |
+| `/server command <cmd>` ✅ | A     | Raw console command. Blocklist (`stop`, `op`, `deop`, including `execute … run` forms), output truncated, written to the audit log | M2        |
+| `/server logs [lines]` ✅  | A     | Last N log lines, sent as a file                                                                                                   | M2        |
 
 ### Configuration
 
-| Command                                                    | Level | Behaviour                                                                     | Milestone |
-| ---------------------------------------------------------- | ----- | ----------------------------------------------------------------------------- | --------- |
-| `/config show`                                             | O     | Current config and pending changes                                            | M4        |
-| `/config version <ver>`                                    | A     | Autocomplete from the Mojang version manifest. Warns if mods don't support it | M4        |
-| `/config loader <vanilla\|paper\|fabric\|forge\|neoforge>` | A     | Select menu                                                                   | M4        |
-| `/config motd <text>`                                      | A     | Server list message                                                           | M4        |
-| `/config icon <attachment>`                                | A     | Resized to a 64×64 PNG                                                        | M4        |
-| `/config gameplay`                                         | A     | Modal: difficulty, gamemode, PvP, hardcore, max players, view distance        | M4        |
-| `/config property set\|get\|list`                          | A     | Allowlisted `server.properties` keys only                                     | M4        |
-| `/config memory <GB>`                                      | A     | Validated against the host's RAM                                              | M4        |
-| `/config unmanage <key>` / `/config manage <key>`          | A     | Hand a setting over to manual editing on the host, or take it back            | M4        |
+| Command                                                       | Level | Behaviour                                                                               | Milestone |
+| ------------------------------------------------------------- | ----- | --------------------------------------------------------------------------------------- | --------- |
+| `/config show` ✅                                             | O     | Current config, and whether changes have reached the host                               | M2        |
+| `/config version <ver>` ✅                                    | A     | `latest` or a release. Autocomplete from the Mojang manifest and a mod check come in M4 | M2        |
+| `/config loader <vanilla\|paper\|fabric\|forge\|neoforge>` ✅ | A     | Choice list                                                                             | M2        |
+| `/config motd <text>` ✅                                      | A     | Server list message                                                                     | M2        |
+| `/config icon <attachment>`                                   | A     | Resized to a 64×64 PNG                                                                  | M4        |
+| `/config gameplay`                                            | A     | Modal: difficulty, gamemode, PvP, hardcore, max players, view distance                  | M4        |
+| `/config property set\|get\|list`                             | A     | Allowlisted `server.properties` keys only                                               | M4        |
+| `/config memory <GB>` ✅                                      | A     | 1–32 GB. Checking against the host's RAM comes in M4                                    | M2        |
+| `/config unmanage <key>` / `/config manage <key>`             | A     | Hand a setting over to manual editing on the host, or take it back                      | M4        |
 
 ### Mods
 
@@ -75,23 +75,23 @@ The milestone column shows when each command ships.
 
 ### Players
 
-| Command                                         | Level | Behaviour                                  | Milestone |
-| ----------------------------------------------- | ----- | ------------------------------------------ | --------- |
-| `/players list`                                 | P     | Who's online                               | M4        |
-| `/players whitelist add\|remove\|list\|on\|off` | O     | Checks the username against the Mojang API | M4        |
-| `/players ban\|unban\|kick <name> [reason]`     | O     | —                                          | M4        |
-| `/players op\|deop <name>`                      | A     | —                                          | M4        |
+| Command                                     | Level | Behaviour                                                                            | Milestone |
+| ------------------------------------------- | ----- | ------------------------------------------------------------------------------------ | --------- |
+| `/players list` ✅                          | P     | Who's online                                                                         | M2        |
+| `/players whitelist add\|remove\|list` ✅   | O     | Applied live while the server runs. `on\|off` and a Mojang username check come in M4 | M2        |
+| `/players ban\|unban\|kick <name> [reason]` | O     | —                                                                                    | M4        |
+| `/players op\|deop <name>`                  | A     | —                                                                                    | M4        |
 
 ### Settings, permissions and billing
 
-| Command                                             | Level | Behaviour                      | Milestone |
-| --------------------------------------------------- | ----- | ------------------------------ | --------- |
-| `/settings idle-timeout <minutes>`                  | A     | 5–120 minutes, default 30      | M2        |
-| `/settings channel <#channel>`                      | A     | Where notifications go         | M2        |
-| `/settings timezone <tz>`                           | A     | Used in messages and schedules | M2        |
-| `/permissions set <role> <player\|operator\|admin>` | A     | —                              | M2        |
-| `/permissions list` / `/permissions reset`          | A     | —                              | M2        |
-| `/billing status` / `/billing upgrade`              | A     | Plan and payment               | M6        |
+| Command                                                | Level | Behaviour                      | Milestone |
+| ------------------------------------------------------ | ----- | ------------------------------ | --------- |
+| `/settings idle-timeout <minutes>` ✅                  | A     | 5–120 minutes, default 30      | M2        |
+| `/settings channel <#channel>` ✅                      | A     | Where notifications go         | M2        |
+| `/settings timezone <tz>`                              | A     | Used in messages and schedules | M2        |
+| `/permissions set <role> <player\|operator\|admin>` ✅ | A     | —                              | M2        |
+| `/permissions list` ✅ / `/permissions reset`          | A     | —                              | M2        |
+| `/billing status` / `/billing upgrade`                 | A     | Plan and payment               | M6        |
 
 ## Implementation rules
 

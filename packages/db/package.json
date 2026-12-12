@@ -4,6 +4,10 @@
   "private": true,
   "description": "Postgres schema, migrations and repositories (Drizzle ORM).",
   "type": "module",
+  "files": [
+    "dist",
+    "drizzle"
+  ],
   "exports": {
     ".": {
       "source": "./src/index.ts",

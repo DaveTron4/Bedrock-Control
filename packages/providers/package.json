@@ -4,6 +4,9 @@
   "private": true,
   "description": "Host provider adapters (AWS, self-managed): power on, power off, status.",
   "type": "module",
+  "files": [
+    "dist"
+  ],
   "exports": {
     ".": {
       "source": "./src/index.ts",

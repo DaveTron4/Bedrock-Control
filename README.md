@@ -29,8 +29,12 @@
 | `packages/config`     | Server config schema and itzg renderer                                                                             |
 | `packages/providers`  | Host adapters (AWS, self-managed)                                                                                  |
 | `packages/db`         | Postgres schema and migrations                                                                                     |
-| `packages/test-utils` | Fake RCON server and other test helpers                                                                            |
+| `packages/test-utils` | Fake RCON server, fake command context                                                                             |
 | `docs/`               | [Architecture](docs/architecture.md), [commands](docs/commands.md), [protocol](docs/protocol.md), [ADRs](docs/adr) |
+
+## Try it
+
+Run the whole thing on your own computer with Docker Desktop: [docs/local-dev.md](docs/local-dev.md).
 
 ## Development
 

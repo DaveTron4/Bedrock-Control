@@ -4,6 +4,9 @@
   "private": true,
   "description": "Versioned message schemas shared by the control plane and the agent.",
   "type": "module",
+  "files": [
+    "dist"
+  ],
   "exports": {
     ".": {
       "source": "./src/index.ts",

@@ -15,6 +15,7 @@
 - Strict TypeScript, ESM with NodeNext: relative imports end in `.js`. Use `import type` for type-only imports.
 - Validate everything that crosses a process boundary (WebSocket frames, DB JSON, Discord input) with Zod schemas from `@craftctl/protocol` or `@craftctl/config`.
 - Put logic in named modules (`foo.ts`). `src/index.ts` and `src/main.ts` only re-export or wire things together, and are excluded from coverage.
+- Code that talks to Docker or Discord directly goes in a thin `*.adapter.ts` behind an interface (see `apps/agent/src/docker/runtime.ts`). Adapters are excluded from coverage, so keep logic out of them.
 - Slash command handlers take a `CommandContext`, never a raw discord.js interaction, and enforce permission levels with `core/permissions.ts`.
 - Never treat unknown data as a safe default. Example: an unparseable player count is `null` and never `0` (see `apps/agent/src/rcon/list.ts`).
 
