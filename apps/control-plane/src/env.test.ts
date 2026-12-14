@@ -18,6 +18,29 @@ describe('loadEnv', () => {
       MC_CONNECT_ADDRESS: 'localhost',
     });
     expect(loadEnv(base).DISCORD_DEV_GUILD_ID).toBeUndefined();
+    expect(loadEnv(base)).toMatchObject({
+      AGENT_IMAGE: 'ghcr.io/davetron4/craftctl-agent:stable',
+      TRUST_PROXY: 'none',
+      DISCORD_CLEAR_GUILD_COMMANDS: [],
+    });
+  });
+
+  it('parses the proxy setting and the guilds to clean up', () => {
+    const env = loadEnv({
+      ...base,
+      TRUST_PROXY: 'cloudflare',
+      DISCORD_CLEAR_GUILD_COMMANDS: ' 111, 222 ,,',
+      AGENT_IMAGE: 'ghcr.io/me/agent:edge',
+    });
+    expect(env.TRUST_PROXY).toBe('cloudflare');
+    expect(env.DISCORD_CLEAR_GUILD_COMMANDS).toEqual(['111', '222']);
+    expect(env.AGENT_IMAGE).toBe('ghcr.io/me/agent:edge');
+    expect(() => loadEnv({ ...base, TRUST_PROXY: 'yes' })).toThrow('TRUST_PROXY');
+    expect(() => loadEnv({ ...base, DISCORD_CLEAR_GUILD_COMMANDS: 'abc' })).toThrow('guild IDs');
+    expect(() => loadEnv({ ...base, AGENT_IMAGE: 'bad image' })).toThrow('AGENT_IMAGE');
+    expect(() =>
+      loadEnv({ ...base, DISCORD_DEV_GUILD_ID: '111', DISCORD_CLEAR_GUILD_COMMANDS: '111' }),
+    ).toThrow('must not include DISCORD_DEV_GUILD_ID');
   });
 
   it('accepts a dev guild and treats blank as unset', () => {

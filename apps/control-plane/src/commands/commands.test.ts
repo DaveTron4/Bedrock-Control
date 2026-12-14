@@ -43,9 +43,15 @@ describe('/setup', () => {
     const ctx = await run('setup', { subcommand: 'start', channelId: 'chan-9' });
     expect(ctx.prompts[0]?.confirmLabel).toMatch(/EULA/);
     expect(ctx.lastText()).toMatch(/Pairing code: [A-Z2-9]{4}-[A-Z2-9]{4}/);
-    expect(ctx.lastText()).toContain('docker compose up -d agent');
+    expect(ctx.lastText()).toContain('docker compose up -d');
     expect(ctx.lastText()).toContain('CONTROL_PLANE_URL=http://control-plane:8080');
-    expect(ctx.lastText()).toContain('deploy/agent');
+    const file = ctx.last?.files?.[0];
+    expect(file?.name).toBe('compose.yaml');
+    const compose = file?.data.toString() ?? '';
+    const code = /Pairing code: (\S+)/.exec(ctx.lastText())?.[1] ?? 'missing';
+    expect(compose).toContain(`PAIR_CODE: "${code}"`);
+    expect(compose).toContain('CONTROL_PLANE_URL: "http://control-plane:8080"');
+    expect(compose).toContain('image: "ghcr.io/owner/craftctl-agent:stable"');
     expect((await h.repo.getServer(GUILD))?.eulaAccepted).toBe(true);
     expect(await h.repo.getNotificationChannel(GUILD)).toBe('chan-9');
   });
@@ -59,6 +65,33 @@ describe('/setup', () => {
   it('is admin only', async () => {
     const ctx = await run('setup', { subcommand: 'start', manageGuild: false });
     expect(ctx.lastText()).toContain('**admin**');
+  });
+
+  it('unlinks the host after confirmation', async () => {
+    let ctx = await run('setup', { subcommand: 'reset' });
+    expect(ctx.lastText()).toContain('nothing to reset');
+
+    const { agent } = await h.pairAgent();
+    ctx = await run('setup', { subcommand: 'reset', confirm: false });
+    expect(ctx.lastText()).toBe('Cancelled.');
+    expect(agent.closed).toBeNull();
+
+    ctx = await run('setup', { subcommand: 'reset' });
+    expect(ctx.prompts[0]?.confirmLabel).toBe('Unlink the host');
+    expect(ctx.lastText()).toContain('unlinked');
+    expect(agent.closed?.code).toBe(4001);
+    expect((await h.repo.getServer(GUILD))?.hostId).toBeNull();
+  });
+
+  it('only lets admins reset', async () => {
+    await h.pairAgent();
+    const ctx = await run('setup', { subcommand: 'reset', manageGuild: false });
+    expect(ctx.lastText()).toContain('**admin**');
+  });
+
+  it('rejects an unknown subcommand', async () => {
+    const ctx = await run('setup', { subcommand: 'explode' });
+    expect(ctx.lastText()).toMatch(/Something went wrong/);
   });
 
   it('shows status before and after pairing', async () => {

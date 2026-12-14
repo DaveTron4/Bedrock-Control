@@ -34,6 +34,7 @@
   "devDependencies": {
     "@craftctl/agent": "workspace:*",
     "@craftctl/test-utils": "workspace:*",
-    "@types/ws": "^8.18.2"
+    "@types/ws": "^8.18.2",
+    "yaml": "^2.9.1"
   }
 }

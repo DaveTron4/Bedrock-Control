@@ -126,6 +126,16 @@ export async function registerCommands(options: {
   await rest.put(route, { body: options.commands });
 }
 
+/** Remove the guild-only copies of our commands (left over from a dev guild). */
+export async function clearGuildCommands(options: {
+  token: string;
+  clientId: string;
+  guildId: string;
+}): Promise<void> {
+  const rest = new REST().setToken(options.token);
+  await rest.put(Routes.applicationGuildCommands(options.clientId, options.guildId), { body: [] });
+}
+
 export async function startDiscordBot(options: {
   token: string;
   registry: CommandRegistry;

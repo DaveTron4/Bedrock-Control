@@ -48,6 +48,7 @@ beforeEach(async () => {
     log: () => undefined,
     agentControlPlaneUrl: 'http://control-plane:8080',
     connectAddress: 'localhost',
+    agentImage: 'ghcr.io/owner/craftctl-agent:stable',
   });
   await cp.http.listen({ port: 0, host: '127.0.0.1' });
   baseUrl = `http://127.0.0.1:${(cp.http.server.address() as AddressInfo).port}`;

@@ -1,7 +1,11 @@
 import { connectPostgres, Repository } from '@craftctl/db';
 import { createControlPlane } from './app.js';
 import type { Notifier } from './core/notifications.js';
-import { registerCommands, startDiscordBot } from './discord/discord.adapter.js';
+import {
+  clearGuildCommands,
+  registerCommands,
+  startDiscordBot,
+} from './discord/discord.adapter.js';
 import { describeDiscordStartupError } from './discord/startup-errors.js';
 import { loadEnv } from './env.js';
 import { CONTROL_PLANE_VERSION } from './version.js';
@@ -31,6 +35,8 @@ async function main(): Promise<void> {
     log,
     agentControlPlaneUrl: env.AGENT_CONTROL_PLANE_URL,
     connectAddress: env.MC_CONNECT_ADDRESS,
+    agentImage: env.AGENT_IMAGE,
+    trustProxy: env.TRUST_PROXY,
   });
 
   await registerCommands({
@@ -44,6 +50,14 @@ async function main(): Promise<void> {
       ? `Registered commands in guild ${env.DISCORD_DEV_GUILD_ID}`
       : 'Registered global commands (they can take up to an hour to appear)',
   );
+  for (const guildId of env.DISCORD_CLEAR_GUILD_COMMANDS) {
+    await clearGuildCommands({
+      token: env.DISCORD_TOKEN,
+      clientId: env.DISCORD_CLIENT_ID,
+      guildId,
+    });
+    log(`Removed guild-only commands from guild ${guildId}`);
+  }
 
   const bot = await startDiscordBot({
     token: env.DISCORD_TOKEN,
