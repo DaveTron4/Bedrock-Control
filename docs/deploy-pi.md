@@ -51,7 +51,17 @@ The images live in GitHub's container registry next to the repository. While the
 
 ## 3. Copy the deploy files
 
-From the `Bedrock-Control` folder on your laptop (PowerShell has `scp` built in):
+In the `Bedrock-Control` folder on your laptop, first get the latest version so you have the `deploy` folder:
+
+```powershell
+git checkout main
+```
+
+```powershell
+git pull
+```
+
+Then copy it to the Pi (PowerShell has `scp` built in). If `<pi-name>.local` doesn't resolve, use the Pi's IP address instead (`hostname -I` on the Pi shows it):
 
 ```bash
 scp -r deploy <your-user>@craftctl-pi.local:~/craftctl
