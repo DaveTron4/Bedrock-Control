@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/DaveTron4/Bedrock-Control/compare/craftctl-v0.1.0...craftctl-v0.2.0) (2026-12-14)
+
+
+### Features
+
+* let people outside your network pair with the bot ([8b50995](https://github.com/DaveTron4/Bedrock-Control/commit/8b509958466603d57122148a508094c6186f316b))
+
 ## 0.1.0 (2026-12-14)
 
 
