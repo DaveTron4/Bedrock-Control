@@ -40,6 +40,8 @@ jobs:
     # Publish even if release-please failed (e.g. Actions may not open PRs yet)
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
+    # A hung build otherwise burns the 6-hour runner limit
+    timeout-minutes: 30
     permissions:
       contents: read
       packages: write
