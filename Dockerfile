@@ -1,7 +1,11 @@
 # syntax=docker/dockerfile:1
 # One Dockerfile, two images: `--target agent` and `--target control-plane`.
 
-FROM node:22-alpine AS base
+# The build stages run on the build machine's own platform: their output is
+# plain JavaScript with no native addons, and running Node under QEMU for
+# arm64 crashes (illegal instruction). Only the final stages target arm64,
+# and they just copy files.
+FROM --platform=$BUILDPLATFORM node:22-alpine AS base
 ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 RUN corepack enable
 WORKDIR /repo
