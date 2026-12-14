@@ -36,6 +36,8 @@
 
 Run the whole thing on your own computer with Docker Desktop: [docs/local-dev.md](docs/local-dev.md).
 
+Add it to your Discord and run Minecraft on your own PC: [docs/getting-started.md](docs/getting-started.md).
+
 Run it for real with friends:
 
 - The bot, always on, on a Raspberry Pi: [docs/deploy-pi.md](docs/deploy-pi.md).

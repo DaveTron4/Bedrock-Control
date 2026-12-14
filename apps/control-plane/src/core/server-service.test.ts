@@ -157,3 +157,19 @@ describe('syncHost and runIfReady', () => {
     expect(await h.service.runIfReady(GUILD, 'whitelist add Alex')).toBe(false);
   });
 });
+
+describe('unpair', () => {
+  it('unlinks the host, disconnects its agent and audits', async () => {
+    expect(await h.service.unpair(GUILD, 'admin')).toBe(false);
+    const { agent, token } = await h.pairAgent();
+
+    expect(await h.service.unpair(GUILD, 'admin')).toBe(true);
+    expect(agent.closed).toEqual({ code: 4001, reason: 'host was unpaired' });
+    expect(h.hub.isOnline(agent.hostId)).toBe(false);
+    expect(await h.repo.findAgentByToken(token)).toBeNull();
+    expect((await h.service.status(GUILD)).server?.hostId).toBeNull();
+    expect(await h.repo.listAudit(GUILD)).toContainEqual(
+      expect.objectContaining({ action: 'setup.reset', actorId: 'admin', ok: true }),
+    );
+  });
+});

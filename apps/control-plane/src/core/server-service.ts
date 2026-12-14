@@ -1,6 +1,6 @@
 import type { ServerConfig } from '@craftctl/config';
 import type { AgentStatus, Repository, ServerRecord } from '@craftctl/db';
-import type { ServerState } from '@craftctl/protocol';
+import { CLOSE_UNAUTHORIZED, type ServerState } from '@craftctl/protocol';
 import type { AgentHub, PlayersSnapshot } from '../hub/agent-hub.js';
 import { DISCORD_FIELD_LIMIT, findBlockedCommand, truncate } from './blocklist.js';
 import { UserError } from './errors.js';
@@ -104,6 +104,19 @@ export class ServerService {
     await this.pushConfig({ ...server, hostId });
   }
 
+  /**
+   * Unlink the guild's host and disconnect its agent. The server keeps its
+   * config. Returns false when nothing was paired.
+   */
+  async unpair(guildId: string, actorId: string): Promise<boolean> {
+    const hostId = await this.repo.unpairHost(guildId);
+    if (hostId === null) return false;
+    this.hub.kick(hostId, CLOSE_UNAUTHORIZED, 'host was unpaired');
+    await this.repo.audit({ guildId, actorId, action: 'setup.reset', ok: true });
+    this.log(`Unpaired host ${hostId} for guild ${guildId}`);
+    return true;
+  }
+
   async start(guildId: string, actorId: string): Promise<{ hostId: string; output: string }> {
     const server = await this.requireOnline(guildId);
     if (server.appliedVersion < server.configVersion) await this.pushConfig(server);
@@ -112,12 +125,12 @@ export class ServerService {
     return { hostId: server.hostId, output };
   }
 
-  /** Wait until a start finishes: 'ready', or 'stopped' if it crashed. */
   /** The address the host reported for players, or null when it reported none. */
   joinAddress(hostId: string): string | null {
     return this.hub.getJoinAddress(hostId);
   }
 
+  /** Wait until a start finishes: 'ready', or 'stopped' if it crashed. */
   waitForStartOutcome(hostId: string): Promise<ServerState> {
     return this.hub.waitForState(
       hostId,

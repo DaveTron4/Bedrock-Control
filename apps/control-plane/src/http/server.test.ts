@@ -205,3 +205,49 @@ describe('bearerToken', () => {
     expect(bearerToken(undefined)).toBeNull();
   });
 });
+
+describe('rate limits behind a proxy', () => {
+  async function build(trustProxy: 'none' | 'cloudflare') {
+    const server = await buildHttpServer({
+      repo: h.repo,
+      hub: h.hub,
+      log: () => undefined,
+      pairRateLimit: 1,
+      agentRateLimit: 1,
+      trustProxy,
+    });
+    return server;
+  }
+
+  const pairFrom = (server: FastifyInstance, ip: string) =>
+    server.inject({
+      method: 'POST',
+      url: '/pair',
+      headers: { 'cf-connecting-ip': ip },
+      payload: { code: 'AAAA-AAAA', agentVersion: '1' },
+    });
+
+  it('counts each Cloudflare visitor separately when trusted', async () => {
+    const server = await build('cloudflare');
+    expect((await pairFrom(server, '203.0.113.1')).statusCode).toBe(404);
+    expect((await pairFrom(server, '203.0.113.2')).statusCode).toBe(404);
+    expect((await pairFrom(server, '203.0.113.1')).statusCode).toBe(429);
+    await server.close();
+  });
+
+  it('ignores the header when no proxy is trusted', async () => {
+    const server = await build('none');
+    expect((await pairFrom(server, '203.0.113.1')).statusCode).toBe(404);
+    expect((await pairFrom(server, '203.0.113.2')).statusCode).toBe(429);
+    await server.close();
+  });
+
+  it('limits agent connection attempts', async () => {
+    const server = await build('none');
+    const first = await server.inject({ method: 'GET', url: '/agent' });
+    const second = await server.inject({ method: 'GET', url: '/agent' });
+    expect(first.statusCode).not.toBe(429);
+    expect(second.statusCode).toBe(429);
+    await server.close();
+  });
+});

@@ -28,13 +28,30 @@ services:
       DATABASE_URL: postgres://craftctl:${POSTGRES_PASSWORD}@postgres:5432/craftctl
       AGENT_CONTROL_PLANE_URL: ${AGENT_CONTROL_PLANE_URL:?Set AGENT_CONTROL_PLANE_URL in .env, e.g. http://192.168.1.50:8080}
       MC_CONNECT_ADDRESS: ${MC_CONNECT_ADDRESS:-localhost}
+      AGENT_IMAGE: ${AGENT_IMAGE:-ghcr.io/davetron4/craftctl-agent:stable}
+      TRUST_PROXY: ${TRUST_PROXY:-none}
+      DISCORD_CLEAR_GUILD_COMMANDS: ${DISCORD_CLEAR_GUILD_COMMANDS:-}
     depends_on:
       postgres:
         condition: service_healthy
     ports:
       # Agents on your home network connect here. Never forward this port on
-      # your router; for agents elsewhere use Tailscale (see docs/deploy-pi.md).
+      # your router. To accept agents from anywhere, use the Cloudflare Tunnel
+      # below and set BIND_ADDRESS=127.0.0.1 (see docs/deploy-pi.md).
       - '${BIND_ADDRESS:-0.0.0.0}:8080:8080'
+    restart: unless-stopped
+
+  # Public HTTPS address for the bot through Cloudflare Tunnel: no open ports
+  # at home. Start it with: docker compose --profile tunnel up -d
+  # In Cloudflare, point the tunnel's public hostname at http://control-plane:8080
+  cloudflared:
+    image: cloudflare/cloudflared:2026.11.2
+    profiles: [tunnel]
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    depends_on:
+      - control-plane
     restart: unless-stopped
 
   # Nightly database dump, keeping the last 7. Restore: docs/deploy-pi.md

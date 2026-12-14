@@ -6,6 +6,7 @@ import Fastify, { type FastifyInstance } from 'fastify';
 import type { AgentHub } from '../hub/agent-hub.js';
 import { CLOSE_UNAUTHORIZED } from '@craftctl/protocol';
 import { handleAgentSocket } from './agent-socket.js';
+import { clientIp, type TrustProxy } from './client-ip.js';
 
 export interface HttpServerOptions {
   repo: Repository;
@@ -13,6 +14,10 @@ export interface HttpServerOptions {
   log: (message: string) => void;
   /** Pairing attempts allowed per IP per minute. */
   pairRateLimit?: number;
+  /** Agent connection attempts allowed per IP per minute. */
+  agentRateLimit?: number;
+  /** Set to "cloudflare" when the server is only reachable through Cloudflare Tunnel. */
+  trustProxy?: TrustProxy;
   helloTimeoutMs?: number;
 }
 
@@ -20,7 +25,11 @@ export interface HttpServerOptions {
 export async function buildHttpServer(options: HttpServerOptions): Promise<FastifyInstance> {
   const { repo, hub, log } = options;
   const app = Fastify({ logger: false, bodyLimit: 16 * 1024 });
-  await app.register(rateLimit, { global: false });
+  const trust = options.trustProxy ?? 'none';
+  await app.register(rateLimit, {
+    global: false,
+    keyGenerator: (request) => clientIp(request, trust),
+  });
   await app.register(websocket, { options: { maxPayload: 64 * 1024 } });
 
   app.get('/health', () => ({ ok: true }));
@@ -40,7 +49,11 @@ export async function buildHttpServer(options: HttpServerOptions): Promise<Fasti
     },
   );
 
-  app.get('/agent', { websocket: true }, (socket, request) => {
+  // Each attempt costs a token lookup, so limit them like pairing
+  const agentLimit = {
+    rateLimit: { max: options.agentRateLimit ?? 30, timeWindow: '1 minute' },
+  };
+  app.get('/agent', { websocket: true, config: agentLimit }, (socket, request) => {
     handleAgentSocket(socket, request.headers.authorization, {
       repo,
       hub,

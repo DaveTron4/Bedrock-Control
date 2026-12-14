@@ -3,6 +3,7 @@ import { createEventHandler, type Notifier } from './core/notifications.js';
 import { ServerService } from './core/server-service.js';
 import { ALL_COMMANDS } from './commands/index.js';
 import { CommandRegistry, type Services } from './discord/registry.js';
+import type { TrustProxy } from './http/client-ip.js';
 import { buildHttpServer } from './http/server.js';
 import { AgentHub } from './hub/agent-hub.js';
 
@@ -12,6 +13,9 @@ export interface ControlPlaneOptions {
   log: (message: string, error?: unknown) => void;
   agentControlPlaneUrl: string;
   connectAddress: string;
+  agentImage: string;
+  /** Which proxy fronts the HTTP server (for rate-limit client IPs). */
+  trustProxy?: TrustProxy;
   /** For tests. */
   helloTimeoutMs?: number;
   heartbeatTimeoutMs?: number;
@@ -48,12 +52,14 @@ export async function createControlPlane(options: ControlPlaneOptions) {
     servers: service,
     agentControlPlaneUrl: options.agentControlPlaneUrl,
     connectAddress: options.connectAddress,
+    agentImage: options.agentImage,
   };
   const registry = new CommandRegistry(ALL_COMMANDS, log);
   const http = await buildHttpServer({
     repo,
     hub,
     log,
+    ...(options.trustProxy === undefined ? {} : { trustProxy: options.trustProxy }),
     ...(options.helloTimeoutMs === undefined ? {} : { helloTimeoutMs: options.helloTimeoutMs }),
   });
 

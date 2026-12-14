@@ -15,6 +15,8 @@ export interface Services {
   agentControlPlaneUrl: string;
   /** Fallback address players type into Minecraft, used when the host's agent reports none. */
   connectAddress: string;
+  /** Agent image written into the compose file /setup start hands out. */
+  agentImage: string;
 }
 
 export interface CommandDefinition {

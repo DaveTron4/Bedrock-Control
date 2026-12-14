@@ -7,5 +7,6 @@ export function servicesFor(h: Harness): Services {
     servers: h.service,
     agentControlPlaneUrl: 'http://control-plane:8080',
     connectAddress: 'localhost',
+    agentImage: 'ghcr.io/owner/craftctl-agent:stable',
   };
 }

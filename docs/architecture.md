@@ -147,11 +147,11 @@ Node 22 LTS, strict TypeScript, pnpm workspaces with Turborepo, discord.js v14, 
 
 ## Environments
 
-| Env        | Control plane                                                                                           | Discord app                           | Images                                          |
-| ---------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------- | ----------------------------------------------- |
-| Local      | `compose.yaml`, see [local-dev.md](local-dev.md)                                                        | your personal test app                | built locally                                   |
-| Staging    | Raspberry Pi, `deploy/control-plane` + cron `update.sh` pulls `:edge`, see [deploy-pi.md](deploy-pi.md) | `craftctl-dev`, guild-scoped commands | `:edge` on each merge to `main` (amd64 + arm64) |
-| Production | ~$5 VM, deploy needs manual approval                                                                    | production app, global commands       | `:vX.Y.Z` / `:stable` from release-please       |
+| Env        | Control plane                                                                                                                                                                                              | Discord app                           | Images                                          |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ----------------------------------------------- |
+| Local      | `compose.yaml`, see [local-dev.md](local-dev.md)                                                                                                                                                           | your personal test app                | built locally                                   |
+| Staging    | Raspberry Pi, `deploy/control-plane` + cron `update.sh` pulls `:edge`, public through Cloudflare Tunnel ([ADR-0007](adr/0007-public-control-plane-cloudflare-tunnel.md)), see [deploy-pi.md](deploy-pi.md) | `craftctl-dev`, guild-scoped commands | `:edge` on each merge to `main` (amd64 + arm64) |
+| Production | ~$5 VM, deploy needs manual approval                                                                                                                                                                       | production app, global commands       | `:vX.Y.Z` / `:stable` from release-please       |
 
 ## Milestones
 

@@ -245,6 +245,25 @@ export class Repository {
     });
   }
 
+  /**
+   * Unlink the guild's host: its agent's token stops working. The server keeps
+   * its config and EULA acceptance. Returns the removed host's id, or null.
+   */
+  async unpairHost(guildId: string): Promise<string | null> {
+    return this.db.transaction(async (tx) => {
+      const [host] = await tx
+        .delete(hosts)
+        .where(eq(hosts.guildId, guildId))
+        .returning({ id: hosts.id });
+      if (!host) return null;
+      await tx
+        .update(servers)
+        .set({ hostId: null, appliedVersion: 0, state: 'stopped' })
+        .where(eq(servers.guildId, guildId));
+      return host.id;
+    });
+  }
+
   async findAgentByToken(token: string): Promise<AgentRecord | null> {
     const [row] = await this.db
       .select({ agentId: agents.id, hostId: agents.hostId, guildId: hosts.guildId })

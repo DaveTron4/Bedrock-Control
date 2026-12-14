@@ -139,6 +139,24 @@ describe('pairing', () => {
     expect(await repo.findAgentByToken(second?.token ?? '')).not.toBeNull();
   });
 
+  it('unpairs a host, keeping the server and its config', async () => {
+    expect(await repo.unpairHost(GUILD)).toBeNull();
+    const { token, hostId } = await pairedGuild();
+    await repo.updateConfig(GUILD, (config) => ({ ...config, motd: 'kept' }));
+
+    expect(await repo.unpairHost(GUILD)).toBe(hostId);
+    expect(await repo.findAgentByToken(token)).toBeNull();
+    expect(await repo.getAgentStatus(GUILD)).toBeNull();
+    const server = await repo.getServer(GUILD);
+    expect(server).toMatchObject({ hostId: null, eulaAccepted: true, state: 'stopped' });
+    expect(server?.config.motd).toBe('kept');
+    expect(await repo.unpairHost(GUILD)).toBeNull();
+
+    // A new pairing works afterwards
+    const code = await repo.createPairingCode(GUILD);
+    expect(await repo.redeemPairingCode(code, '0.1.0')).not.toBeNull();
+  });
+
   it('tracks agent version and last seen time', async () => {
     const { token } = await pairedGuild();
     const agent = await repo.findAgentByToken(token);
